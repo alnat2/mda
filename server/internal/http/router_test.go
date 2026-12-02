@@ -4776,22 +4776,27 @@ func routerTextResponse(body string) *nethttp.Response {
 	return resp
 }
 
-func TestStaticPWAHeaders(t *testing.T) {
-	handler, _ := newTestRouter(t)
-
-	// Test manifest.webmanifest
-	req := httptest.NewRequest(nethttp.MethodGet, "/manifest.webmanifest", nil)
-	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, req)
-
-	if rec.Code != nethttp.StatusOK {
-		t.Fatalf("expected 200, got %d", rec.Code)
+func TestStaticCleanupServiceWorkerAndSPAHeaders(t *testing.T) {
+	staticDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(staticDir, "index.html"), []byte("<!doctype html><html><body>mpod</body></html>"), 0o600); err != nil {
+		t.Fatalf("write index.html: %v", err)
 	}
-	if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, "application/manifest+json") {
-		t.Fatalf("expected Content-Type containing application/manifest+json, got %q", ct)
+	if err := os.WriteFile(filepath.Join(staticDir, "sw.js"), []byte("// cleanup worker"), 0o600); err != nil {
+		t.Fatalf("write sw.js: %v", err)
 	}
 
-	// Test sw.js
+	handler := newStaticSPAHandler(staticDir)
+
+	// Missing .webmanifest files must return 404 rather than SPA HTML fallback.
+	manifestReq := httptest.NewRequest(nethttp.MethodGet, "/manifest.webmanifest", nil)
+	manifestRec := httptest.NewRecorder()
+	handler.ServeHTTP(manifestRec, manifestReq)
+
+	if manifestRec.Code != nethttp.StatusNotFound {
+		t.Fatalf("expected 404 for missing /manifest.webmanifest, got %d", manifestRec.Code)
+	}
+
+	// Cleanup sw.js must be served uncached with Service-Worker-Allowed: /.
 	swReq := httptest.NewRequest(nethttp.MethodGet, "/sw.js", nil)
 	swRec := httptest.NewRecorder()
 	handler.ServeHTTP(swRec, swReq)
@@ -4805,16 +4810,24 @@ func TestStaticPWAHeaders(t *testing.T) {
 	if cacheCtrl := swRec.Header().Get("Cache-Control"); !strings.Contains(cacheCtrl, "no-cache") {
 		t.Fatalf("expected Cache-Control containing no-cache, got %q", cacheCtrl)
 	}
-
-	// Test index.html and root fallback
-	indexReq := httptest.NewRequest(nethttp.MethodGet, "/", nil)
-	indexRec := httptest.NewRecorder()
-	handler.ServeHTTP(indexRec, indexReq)
-
-	if indexRec.Code != nethttp.StatusOK {
-		t.Fatalf("expected 200 for /, got %d", indexRec.Code)
+	if ct := swRec.Header().Get("Content-Type"); !strings.Contains(ct, "application/javascript") {
+		t.Fatalf("expected Content-Type containing application/javascript, got %q", ct)
 	}
-	if indexCacheCtrl := indexRec.Header().Get("Cache-Control"); !strings.Contains(indexCacheCtrl, "no-cache") {
-		t.Fatalf("expected Cache-Control containing no-cache for index.html, got %q", indexCacheCtrl)
+
+	// Test root and SPA route fallback
+	for _, path := range []string{"/", "/settings"} {
+		indexReq := httptest.NewRequest(nethttp.MethodGet, path, nil)
+		indexRec := httptest.NewRecorder()
+		handler.ServeHTTP(indexRec, indexReq)
+
+		if indexRec.Code != nethttp.StatusOK {
+			t.Fatalf("expected 200 for %s, got %d", path, indexRec.Code)
+		}
+		if indexCacheCtrl := indexRec.Header().Get("Cache-Control"); !strings.Contains(indexCacheCtrl, "no-cache") {
+			t.Fatalf("expected Cache-Control containing no-cache for %s, got %q", path, indexCacheCtrl)
+		}
+		if !strings.Contains(indexRec.Body.String(), "mpod") {
+			t.Fatalf("expected index.html body for %s, got %q", path, indexRec.Body.String())
+		}
 	}
 }

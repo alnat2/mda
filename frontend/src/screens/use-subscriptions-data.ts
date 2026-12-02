@@ -9,7 +9,6 @@ import {
 } from "react";
 
 import { api, type Episode, type SchedulerStatus } from "@/lib/api";
-import { checkForAppUpdate } from "@/lib/pwa-update";
 import { getCachedScheduler, setCachedScheduler } from "@/lib/screen-cache";
 import type { CachedSubscriptionPodcast } from "@/lib/subscriptions-cache";
 import {
@@ -208,7 +207,6 @@ export function useSubscriptionsData({
           hiddenDuration >= WAKE_REVALIDATE_AFTER_MS ||
           staleDuration >= WAKE_REVALIDATE_AFTER_MS
         ) {
-          void checkForAppUpdate();
           void loadSubscriptions();
           return;
         }
@@ -227,7 +225,6 @@ export function useSubscriptionsData({
 
     const handleOnline = () => {
       if (loadedOnceRef.current || hasErrorRef.current) {
-        void checkForAppUpdate();
         void loadSubscriptions();
       }
     };

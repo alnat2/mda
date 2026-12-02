@@ -14,7 +14,6 @@ import {
   type PlaybackSpeedLabel,
 } from "@/components/mpod/playback";
 import { api, type PlaybackState } from "./api";
-import { observeServerAppBuild } from "./pwa-update";
 import {
   clampPosition,
   getPositiveDuration,
@@ -436,7 +435,6 @@ export function usePlaybackSync({
       if (!settingsRequests.isLatestRequest(requestGeneration)) {
         return;
       }
-      observeServerAppBuild(response.settings.appBuild);
       const nextSpeed = response.settings.playbackSpeed;
       setSpeedLabel(
         isPlaybackSpeedLabel(nextSpeed) ? nextSpeed : defaultPlaybackSpeed

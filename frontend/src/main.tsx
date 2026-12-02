@@ -1,26 +1,13 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { registerSW } from "virtual:pwa-register";
 
 import App from "./App";
 import { ErrorBoundary } from "./components/error-boundary";
 import "./index.css";
-import {
-  cleanupLegacyCaches,
-  handleNeedRefresh,
-  initPwaUpdate,
-} from "./lib/pwa-update";
+import { cleanupLegacyPwa } from "./lib/pwa-cleanup";
 
-void cleanupLegacyCaches();
-
-const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    handleNeedRefresh(updateSW);
-  },
-});
-
-initPwaUpdate(updateSW);
+// TODO: Remove cleanupLegacyPwa() and public/sw.js once legacy PWA clients have rotated across deployments.
+void cleanupLegacyPwa();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

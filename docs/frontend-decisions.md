@@ -397,3 +397,12 @@ Decision:
 - before implementing a component, analyze the referenced Figma layout and confirm it is development-ready
 - when implementing components from Figma, follow the same discipline used when creating Figma components: use existing primitives and tokens, do not invent missing behavior or visuals, and ask when the source is unclear
 - use [docs/uf.md](uf.md) and [docs/screens.md](screens.md) as the current working references for overall user flow and screen structure
+
+### PWA Removal & Legacy Client Teardown
+
+Decision:
+- mpod operates as a standard web application without PWA installation, `manifest.webmanifest`, or an active precaching Service Worker.
+- `<meta name="theme-color" content="#ffffff" />` and PWA mobile meta tags (`apple-mobile-web-app-*`, `mobile-web-app-capable`, `application-name`) were intentionally removed from `frontend/index.html`; mobile browser chrome styling follows browser defaults.
+- Automatic client reload on `settings.appBuild` mismatch (`observeServerAppBuild`) was intentionally removed with PWA. Open tabs keep their loaded bundle until normal navigation, `lazyWithRetry` chunk recovery, or manual `Reload app` in Settings (which prompts confirmation while audio is playing). `Current app build: <appBuild>` remains visible in Settings.
+- Missing `*.webmanifest` paths (including `/manifest.webmanifest`) return `404 Not Found` rather than SPA HTML fallback. Previously installed Android WebAPKs or iOS Home Screen standalone shortcuts remain in standalone mode until removed manually by the user.
+- `cleanupLegacyPwa()` in `frontend/src/main.tsx` and the self-unregistering `frontend/public/sw.js` remain temporarily to tear down legacy mpod SW registrations (`/sw.js`) and caches (`api-*-cache`, `workbox-precache-*-<origin>/`) without affecting other apps on the same origin or interrupting active audio (`sw.js` waits for `SKIP_WAITING`). Remove both once legacy PWA clients have rotated across deployments.

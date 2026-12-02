@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Loading02Icon, RefreshDotIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { checkForAppUpdate } from "@/lib/pwa-update";
 import { cn } from "@/lib/utils";
 
 export const PULL_TO_REFRESH_THRESHOLD_PX = 64;
@@ -44,7 +43,7 @@ function hasScrolledAncestor(
 }
 
 /**
- * Touch pull-to-refresh container for standalone PWA mobile screens.
+ * Touch pull-to-refresh container for mobile screens.
  */
 export function PullToRefresh({
   children,
@@ -182,18 +181,17 @@ export function PullToRefresh({
       setRefreshing(true);
       updatePull(PULL_TO_REFRESH_THRESHOLD_PX);
 
-      // checkForAppUpdate() is a global SW lifecycle check that should finish even if unmounted.
-      void Promise.allSettled([
-        checkForAppUpdate(),
-        Promise.resolve(onRefreshRef.current()),
-      ]).finally(() => {
-        if (!mountedRef.current) {
-          return;
-        }
-        refreshingRef.current = false;
-        setRefreshing(false);
-        updatePull(0);
-      });
+      void Promise.resolve()
+        .then(() => onRefreshRef.current())
+        .catch(() => undefined)
+        .finally(() => {
+          if (!mountedRef.current) {
+            return;
+          }
+          refreshingRef.current = false;
+          setRefreshing(false);
+          updatePull(0);
+        });
     };
 
     root.addEventListener("touchstart", handleTouchStart, { passive: true });

@@ -1,16 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { checkForAppUpdate } from "@/lib/pwa-update";
-
 import {
   PULL_TO_REFRESH_THRESHOLD_PX,
   PullToRefresh,
 } from "./pull-to-refresh";
-
-vi.mock("@/lib/pwa-update", () => ({
-  checkForAppUpdate: vi.fn().mockResolvedValue(false),
-}));
 
 function touchEventInit(clientX: number, clientY: number) {
   return {
@@ -24,7 +18,7 @@ describe("PullToRefresh", () => {
     vi.clearAllMocks();
   });
 
-  it("triggers onRefresh and checkForAppUpdate when pulled past threshold from scroll top", async () => {
+  it("triggers onRefresh when pulled past threshold from scroll top", async () => {
     let resolveRefresh!: () => void;
     const onRefresh = vi.fn(
       () =>
@@ -53,7 +47,6 @@ describe("PullToRefresh", () => {
 
     await waitFor(() => {
       expect(onRefresh).toHaveBeenCalledTimes(1);
-      expect(checkForAppUpdate).toHaveBeenCalledTimes(1);
     });
     expect(screen.getByText("Refreshing...")).toBeInTheDocument();
 
@@ -127,5 +120,44 @@ describe("PullToRefresh", () => {
     fireEvent.touchEnd(root);
 
     expect(onRefresh).not.toHaveBeenCalled();
+  });
+
+  it("swallows rejected onRefresh errors without unhandledrejection and resets state", async () => {
+    const unhandledRejections: unknown[] = [];
+    const onUnhandled = (event: PromiseRejectionEvent) => {
+      unhandledRejections.push(event.reason);
+    };
+    window.addEventListener("unhandledrejection", onUnhandled);
+
+    const onRefresh = vi.fn(() => Promise.reject(new Error("Refresh failed")));
+
+    try {
+      const { container } = render(
+        <PullToRefresh enabled onRefresh={onRefresh}>
+          <div data-testid="content">Subscriptions content</div>
+        </PullToRefresh>
+      );
+
+      const root = container.querySelector('[data-slot="pull-to-refresh"]')!;
+      const content = screen.getByTestId("content");
+
+      fireEvent.touchStart(content, touchEventInit(100, 100));
+      fireEvent.touchMove(root, touchEventInit(100, 170));
+      fireEvent.touchMove(
+        root,
+        touchEventInit(100, 100 + Math.ceil(PULL_TO_REFRESH_THRESHOLD_PX / 0.45) + 10)
+      );
+      fireEvent.touchEnd(root);
+
+      await waitFor(() => {
+        expect(onRefresh).toHaveBeenCalledTimes(1);
+        expect(screen.queryByText("Refreshing...")).not.toBeInTheDocument();
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(unhandledRejections).toEqual([]);
+    } finally {
+      window.removeEventListener("unhandledrejection", onUnhandled);
+    }
   });
 });

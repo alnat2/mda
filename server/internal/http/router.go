@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"mime"
 	"net"
 	nethttp "net/http"
 	"os"
@@ -125,10 +124,6 @@ func (w *trackedResponseWriter) Push(target string, opts *nethttp.PushOptions) e
 
 func (w *trackedResponseWriter) Unwrap() nethttp.ResponseWriter {
 	return w.ResponseWriter
-}
-
-func init() {
-	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
 }
 
 func NewRouterServicesForRuntime(cfg config.Config, db *sql.DB) (*RouterServices, error) {
@@ -271,8 +266,14 @@ func NewRouterWithServices(logger *log.Logger, cfg config.Config, db *sql.DB, sc
 	mux.HandleFunc("DELETE /api/audiobooks/{id}/tracks/{trackId}/playlist", r.handleAudiobookTrackPlaylistRemove)
 
 	staticDir := pathutil.FirstExistingDir("frontend/dist", "../frontend/dist", "../../frontend/dist", "../../../frontend/dist")
+	mux.Handle("/", newStaticSPAHandler(staticDir))
+
+	return r.securityHeaders(r.recoverAndLog(r.requireSameOrigin(mux)))
+}
+
+func newStaticSPAHandler(staticDir string) nethttp.Handler {
 	fs := nethttp.FileServer(nethttp.Dir(staticDir))
-	mux.Handle("/", nethttp.HandlerFunc(func(w nethttp.ResponseWriter, req *nethttp.Request) {
+	return nethttp.HandlerFunc(func(w nethttp.ResponseWriter, req *nethttp.Request) {
 		cleanPath := filepath.Clean(strings.TrimPrefix(req.URL.Path, "/"))
 		if cleanPath != "." {
 			if _, err := os.Stat(filepath.Join(staticDir, cleanPath)); err == nil {
@@ -280,21 +281,20 @@ func NewRouterWithServices(logger *log.Logger, cfg config.Config, db *sql.DB, sc
 					w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 					w.Header().Set("Service-Worker-Allowed", "/")
 					w.Header().Set("Content-Type", "application/javascript")
-				} else if cleanPath == "manifest.webmanifest" {
-					w.Header().Set("Cache-Control", "no-cache")
-					w.Header().Set("Content-Type", "application/manifest+json")
 				} else if cleanPath == "index.html" {
 					w.Header().Set("Cache-Control", "no-cache")
 				}
 				fs.ServeHTTP(w, req)
 				return
 			}
+			if strings.HasSuffix(cleanPath, ".webmanifest") {
+				nethttp.NotFound(w, req)
+				return
+			}
 		}
 		w.Header().Set("Cache-Control", "no-cache")
 		nethttp.ServeFile(w, req, filepath.Join(staticDir, "index.html"))
-	}))
-
-	return r.securityHeaders(r.recoverAndLog(r.requireSameOrigin(mux)))
+	})
 }
 
 func (r *Router) handleHealth(w nethttp.ResponseWriter, req *nethttp.Request) {
