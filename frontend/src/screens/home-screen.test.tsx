@@ -631,15 +631,12 @@ describe("HomeScreen", () => {
     render(<HomeScreen />);
     await screen.findByTestId("player");
 
-    const event = new KeyboardEvent("keydown", {
+    const notCancelled = fireEvent.keyDown(window, {
       key: " ",
       code: "Space",
-      bubbles: true,
-      cancelable: true,
     });
-    window.dispatchEvent(event);
 
-    expect(event.defaultPrevented).toBe(true);
+    expect(notCancelled).toBe(false);
     expect(playToggleMock).toHaveBeenCalledTimes(1);
   });
 
@@ -666,14 +663,11 @@ describe("HomeScreen", () => {
 
     try {
       for (const el of [input, textarea, select, editable]) {
-        const keyEvent = new KeyboardEvent("keydown", {
+        const notCancelled = fireEvent.keyDown(el, {
           key: " ",
           code: "Space",
-          bubbles: true,
-          cancelable: true,
         });
-        el.dispatchEvent(keyEvent);
-        expect(keyEvent.defaultPrevented).toBe(false);
+        expect(notCancelled).toBe(true);
       }
       expect(playToggleMock).not.toHaveBeenCalled();
     } finally {
@@ -683,17 +677,14 @@ describe("HomeScreen", () => {
       editable.remove();
     }
 
-    // Focused button or slider handles Space natively without global playToggle
+    // Focused button handles Space natively without global playToggle
     const notesButton = screen.getByRole("button", { name: "Notes" });
     notesButton.focus();
-    const buttonKeyEvent = new KeyboardEvent("keydown", {
+    const buttonNotCancelled = fireEvent.keyDown(notesButton, {
       key: " ",
       code: "Space",
-      bubbles: true,
-      cancelable: true,
     });
-    notesButton.dispatchEvent(buttonKeyEvent);
-    expect(buttonKeyEvent.defaultPrevented).toBe(false);
+    expect(buttonNotCancelled).toBe(true);
     expect(playToggleMock).not.toHaveBeenCalled();
 
     // Open modal blocks Spacebar toggle

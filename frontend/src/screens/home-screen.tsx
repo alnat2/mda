@@ -107,6 +107,8 @@ function shouldHandleSpacePlaybackToggle(event: KeyboardEvent): boolean {
     return true;
   }
 
+  // Check both isContentEditable (for inherited editability in browsers) and the
+  // selector in INTERACTIVE_SHORTCUT_TARGET_SELECTOR (for jsdom attribute checks).
   if (targetElement instanceof HTMLElement && targetElement.isContentEditable) {
     return false;
   }
@@ -425,9 +427,15 @@ export function HomeScreen() {
   }, [reloadKey, reloadQueue]);
 
   const hasOpenModal = modal !== null || selectedBookForChapters !== null;
+  const hasCurrentEpisode = Boolean(currentEpisode);
+  const playToggleRef = useRef(playToggle);
 
   useEffect(() => {
-    if (isMobile || loading || !currentEpisode || hasOpenModal) {
+    playToggleRef.current = playToggle;
+  }, [playToggle]);
+
+  useEffect(() => {
+    if (isMobile || loading || !hasCurrentEpisode || hasOpenModal) {
       return;
     }
 
@@ -437,14 +445,14 @@ export function HomeScreen() {
       }
 
       event.preventDefault();
-      playToggle();
+      playToggleRef.current();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [currentEpisode, hasOpenModal, isMobile, loading, playToggle]);
+  }, [hasCurrentEpisode, hasOpenModal, isMobile, loading]);
 
   const visibleQueue = queue;
   const queueItemHeight = isMobile ? 116 : 70;

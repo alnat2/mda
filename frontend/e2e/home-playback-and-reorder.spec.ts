@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { installAppShellApiMocks } from "./api-mocks";
+import { installAppShellApiMocks, silentWav } from "./api-mocks";
 
 test("keeps playlist order stable when playing and persists drag reorder", async ({
   page,
@@ -269,25 +269,6 @@ test("keeps playlist order stable when playing and persists drag reorder", async
     .toEqual([102, 101]);
   expect(playbackQueueCalls).toBe(1);
 });
-
-function silentWav(seconds: number) {
-  const sampleRate = 8000;
-  const dataSize = sampleRate * seconds * 2;
-  const wav = Buffer.alloc(44 + dataSize);
-  wav.write("RIFF", 0);
-  wav.writeUInt32LE(36 + dataSize, 4);
-  wav.write("WAVEfmt ", 8);
-  wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20);
-  wav.writeUInt16LE(1, 22);
-  wav.writeUInt32LE(sampleRate, 24);
-  wav.writeUInt32LE(sampleRate * 2, 28);
-  wav.writeUInt16LE(2, 32);
-  wav.writeUInt16LE(16, 34);
-  wav.write("data", 36);
-  wav.writeUInt32LE(dataSize, 40);
-  return wav;
-}
 
 test("toggles playback with Spacebar on desktop HomeScreen without scrolling", async ({
   page,
