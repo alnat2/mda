@@ -180,7 +180,7 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
     await context.close();
   });
 
-  test("desktop settings shows app build and Reload app control", async ({
+  test("desktop settings shows app build without Reload app control", async ({
     browser,
   }, testInfo) => {
     const context = await browser.newContext({
@@ -221,8 +221,7 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
 
     await page.goto("/settings");
     await expect(page.getByText("Current app build: test-build")).toBeVisible();
-    const reloadButton = page.getByRole("button", { name: "Reload app" });
-    await expect(reloadButton).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reload app" })).toHaveCount(0);
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(0);
     const swCount = await page.evaluate(async () => {
       if (!("serviceWorker" in navigator)) return 0;
@@ -236,24 +235,8 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
     expect(await swResponse.text()).toContain("self.registration.unregister()");
 
     await page.screenshot({
-      path: testInfo.outputPath("desktop-settings-reload.png"),
+      path: testInfo.outputPath("desktop-settings.png"),
     });
-
-    await page.evaluate(() => {
-      (window as unknown as { __beforeManualReload?: boolean }).__beforeManualReload =
-        true;
-    });
-    const reloaded = page.waitForEvent("framenavigated", {
-      predicate: (frame) =>
-        frame === page.mainFrame() && frame.url().endsWith("/settings"),
-    });
-    await reloadButton.click();
-    await reloaded;
-    await expect(page.getByText("Current app build: test-build")).toBeVisible();
-    const markerAfterReload = await page.evaluate(
-      () => (window as unknown as { __beforeManualReload?: boolean }).__beforeManualReload
-    );
-    expect(markerAfterReload).toBeUndefined();
 
     await context.close();
   });

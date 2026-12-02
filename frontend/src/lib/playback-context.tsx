@@ -377,10 +377,6 @@ export function usePlaybackState() {
   return context;
 }
 
-export function useOptionalPlaybackState() {
-  return useContext(PlaybackStateContext);
-}
-
 export function usePlaybackProgress() {
   const context = useContext(PlaybackProgressContext);
   if (!context) {

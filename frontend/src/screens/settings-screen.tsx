@@ -15,7 +15,6 @@ import {
   type ProxyRuntimeStatus,
   type SettingsValues,
 } from "@/lib/api";
-import { useOptionalPlaybackState } from "@/lib/playback-context";
 import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
 import { useLatestRequest } from "@/lib/use-latest-request";
 import { retryTransient } from "@/lib/wake-recovery";
@@ -137,22 +136,7 @@ export function SettingsScreen({ onSessionChange }: SettingsScreenProps) {
   const [reloadKey, setReloadKey] = useState(0);
   const statusPollRequests = useLatestRequest();
   const mountedRef = useRef(true);
-  const playbackState = useOptionalPlaybackState();
-  const isAudioPlaying = playbackState?.playing ?? false;
   const proxyConfigured = settings?.proxyConfigured || proxyStatus?.proxyConfigured || false;
-
-  const handleManualReload = useCallback(() => {
-    if (
-      isAudioPlaying &&
-      typeof window !== "undefined" &&
-      !window.confirm("Audio is currently playing. Reload anyway?")
-    ) {
-      return;
-    }
-    if (typeof window !== "undefined") {
-      window.location.reload();
-    }
-  }, [isAudioPlaying]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -503,16 +487,8 @@ export function SettingsScreen({ onSessionChange }: SettingsScreenProps) {
                 </div>
               </div>
               {settings?.appBuild ? (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm font-medium text-secondary-foreground">
-                  <span>Current app build: {settings.appBuild}</span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleManualReload}
-                  >
-                    Reload app
-                  </Button>
+                <div className="mt-4 text-sm font-medium text-secondary-foreground">
+                  Current app build: {settings.appBuild}
                 </div>
               ) : null}
             </div>

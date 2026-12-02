@@ -31,11 +31,6 @@ vi.mock("./add-podcast-modal", () => ({
 }));
 
 const navigateMock = vi.fn();
-let mockPlaybackPlaying = false;
-
-vi.mock("@/lib/playback-context", () => ({
-  useOptionalPlaybackState: () => ({ playing: mockPlaybackPlaying }),
-}));
 
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual<typeof import("react-router-dom")>(
@@ -52,7 +47,6 @@ describe("SettingsScreen", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     navigateMock.mockReset();
-    mockPlaybackPlaying = false;
     window.localStorage?.clear?.();
     document.documentElement.className = "";
 
@@ -124,6 +118,7 @@ describe("SettingsScreen", () => {
 
     expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();
     expect(await screen.findByText("Current app build: test-build")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reload app" })).not.toBeInTheDocument();
     expect(screen.getByDisplayValue("03:00")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save time" })).toBeEnabled();
   });
@@ -332,63 +327,5 @@ describe("SettingsScreen", () => {
       expect(onSessionChange).toHaveBeenCalledTimes(1);
       expect(navigateMock).toHaveBeenCalledWith("/login", { replace: true });
     });
-  });
-
-  it("reloads immediately on Reload app when audio is not playing", async () => {
-    const user = userEvent.setup();
-    const originalLocation = window.location;
-    const reloadMock = vi.fn();
-    Object.defineProperty(window, "location", {
-      configurable: true,
-      value: { ...originalLocation, reload: reloadMock },
-    });
-
-    try {
-      mockPlaybackPlaying = false;
-      const confirmSpy = vi.spyOn(window, "confirm");
-      renderScreen();
-
-      await user.click(await screen.findByRole("button", { name: "Reload app" }));
-
-      expect(confirmSpy).not.toHaveBeenCalled();
-      expect(reloadMock).toHaveBeenCalledTimes(1);
-    } finally {
-      Object.defineProperty(window, "location", {
-        configurable: true,
-        value: originalLocation,
-      });
-    }
-  });
-
-  it("confirms before reloading on Reload app while audio is playing", async () => {
-    const user = userEvent.setup();
-    const originalLocation = window.location;
-    const reloadMock = vi.fn();
-    Object.defineProperty(window, "location", {
-      configurable: true,
-      value: { ...originalLocation, reload: reloadMock },
-    });
-
-    try {
-      mockPlaybackPlaying = true;
-      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
-      renderScreen();
-
-      const reloadButton = await screen.findByRole("button", { name: "Reload app" });
-      await user.click(reloadButton);
-
-      expect(confirmSpy).toHaveBeenCalledWith("Audio is currently playing. Reload anyway?");
-      expect(reloadMock).not.toHaveBeenCalled();
-
-      confirmSpy.mockReturnValue(true);
-      await user.click(reloadButton);
-
-      expect(reloadMock).toHaveBeenCalledTimes(1);
-    } finally {
-      Object.defineProperty(window, "location", {
-        configurable: true,
-        value: originalLocation,
-      });
-    }
   });
 });
