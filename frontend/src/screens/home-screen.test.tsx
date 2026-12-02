@@ -626,4 +626,128 @@ describe("HomeScreen", () => {
       )
     ).toBeInTheDocument();
   });
+
+  it("toggles playback when pressing Space on desktop and prevents default scroll", async () => {
+    render(<HomeScreen />);
+    await screen.findByTestId("player");
+
+    const event = new KeyboardEvent("keydown", {
+      key: " ",
+      code: "Space",
+      bubbles: true,
+      cancelable: true,
+    });
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(playToggleMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores Space keydown when repeated, modified, or inside a dialog/menu/interactive target", async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+    await screen.findByTestId("player");
+
+    // Repeat and modifier keys are ignored
+    fireEvent.keyDown(window, { key: " ", code: "Space", repeat: true });
+    fireEvent.keyDown(window, { key: " ", code: "Space", ctrlKey: true });
+    fireEvent.keyDown(window, { key: " ", code: "Space", metaKey: true });
+    fireEvent.keyDown(window, { key: " ", code: "Space", altKey: true });
+    fireEvent.keyDown(window, { key: " ", code: "Space", shiftKey: true });
+    expect(playToggleMock).not.toHaveBeenCalled();
+
+    // Typing inside input/textarea/select/contentEditable is ignored
+    const input = document.createElement("input");
+    const textarea = document.createElement("textarea");
+    const select = document.createElement("select");
+    const editable = document.createElement("div");
+    editable.setAttribute("contenteditable", "true");
+    document.body.append(input, textarea, select, editable);
+
+    try {
+      for (const el of [input, textarea, select, editable]) {
+        const keyEvent = new KeyboardEvent("keydown", {
+          key: " ",
+          code: "Space",
+          bubbles: true,
+          cancelable: true,
+        });
+        el.dispatchEvent(keyEvent);
+        expect(keyEvent.defaultPrevented).toBe(false);
+      }
+      expect(playToggleMock).not.toHaveBeenCalled();
+    } finally {
+      input.remove();
+      textarea.remove();
+      select.remove();
+      editable.remove();
+    }
+
+    // Focused button or slider handles Space natively without global playToggle
+    const notesButton = screen.getByRole("button", { name: "Notes" });
+    notesButton.focus();
+    const buttonKeyEvent = new KeyboardEvent("keydown", {
+      key: " ",
+      code: "Space",
+      bubbles: true,
+      cancelable: true,
+    });
+    notesButton.dispatchEvent(buttonKeyEvent);
+    expect(buttonKeyEvent.defaultPrevented).toBe(false);
+    expect(playToggleMock).not.toHaveBeenCalled();
+
+    // Open modal blocks Spacebar toggle
+    await user.click(notesButton);
+    await screen.findByTestId("modal");
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(playToggleMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores Space keydown when a dialog or menu is open in the DOM, on mobile, or when playlist is empty", async () => {
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    document.body.appendChild(dialog);
+
+    const { unmount } = render(<HomeScreen />);
+    await screen.findByTestId("player");
+
+    try {
+      fireEvent.keyDown(window, { key: " ", code: "Space" });
+      expect(playToggleMock).not.toHaveBeenCalled();
+    } finally {
+      dialog.remove();
+      unmount();
+    }
+
+    // Mobile viewport ignores Spacebar toggle
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(max-width: 767px)",
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    const mobileRender = render(<HomeScreen />);
+    try {
+      await screen.findByTestId("player");
+      fireEvent.keyDown(window, { key: " ", code: "Space" });
+      expect(playToggleMock).not.toHaveBeenCalled();
+    } finally {
+      mobileRender.unmount();
+      window.matchMedia = originalMatchMedia;
+    }
+
+    // Empty playlist ignores Spacebar toggle
+    queue = [];
+    currentEpisode = null as unknown as PlaybackQueueEpisode;
+    render(<HomeScreen />);
+    await screen.findByRole("heading", { name: "Playlist is empty" });
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(playToggleMock).not.toHaveBeenCalled();
+  });
 });

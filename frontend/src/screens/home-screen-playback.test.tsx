@@ -715,5 +715,40 @@ describe("HomeScreen Playback Integration", () => {
       expect(audio.currentTime).toBe(120);
       expect(await screen.findByText("02:00")).toBeInTheDocument();
     });
+
+    it("toggles play and pause with Spacebar on desktop HomeScreen", async () => {
+      render(
+        <MemoryRouter>
+          <TooltipProvider>
+            <PlaybackProvider>
+              <HomeScreen />
+            </PlaybackProvider>
+          </TooltipProvider>
+        </MemoryRouter>
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByText("Loading playlist")).not.toBeInTheDocument();
+      });
+
+      const audio = FakeAudio.first;
+      const desktopControls = document.querySelector<HTMLElement>('[data-player-controls="desktop"]')!;
+      expect(within(desktopControls).getByRole("button", { name: "Play" })).toBeInTheDocument();
+
+      fireEvent.keyDown(window, { key: " ", code: "Space" });
+      await emitAudioReady(audio);
+
+      await waitFor(() => {
+        expect(audio.paused).toBe(false);
+        expect(within(desktopControls).getByRole("button", { name: "Pause" })).toBeInTheDocument();
+      });
+
+      fireEvent.keyDown(window, { key: " ", code: "Space" });
+
+      await waitFor(() => {
+        expect(audio.paused).toBe(true);
+        expect(within(desktopControls).getByRole("button", { name: "Play" })).toBeInTheDocument();
+      });
+    });
   });
 });

@@ -49,6 +49,71 @@ import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
 import { useVirtualScroll } from "@/lib/use-virtual-scroll";
 import { cn } from "@/lib/utils";
 
+const INTERACTIVE_SHORTCUT_TARGET_SELECTOR = [
+  "input",
+  "textarea",
+  "select",
+  '[contenteditable]:not([contenteditable="false"])',
+  "button",
+  "a[href]",
+  "summary",
+  '[role="button"]',
+  '[role="link"]',
+  '[role="menuitem"]',
+  '[role="menuitemradio"]',
+  '[role="menuitemcheckbox"]',
+  '[role="option"]',
+  '[role="tab"]',
+  '[role="switch"]',
+  '[role="checkbox"]',
+  '[role="radio"]',
+  '[role="slider"]',
+  '[role="spinbutton"]',
+  '[role="combobox"]',
+  '[role="listbox"]',
+].join(", ");
+
+function shouldHandleSpacePlaybackToggle(event: KeyboardEvent): boolean {
+  if (event.code !== "Space" && event.key !== " ") {
+    return false;
+  }
+
+  if (
+    event.defaultPrevented ||
+    event.repeat ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.shiftKey
+  ) {
+    return false;
+  }
+
+  if (
+    typeof document !== "undefined" &&
+    document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')
+  ) {
+    return false;
+  }
+
+  const targetElement =
+    event.target instanceof Element
+      ? event.target
+      : typeof document !== "undefined" && document.activeElement instanceof Element
+        ? document.activeElement
+        : null;
+
+  if (!targetElement) {
+    return true;
+  }
+
+  if (targetElement instanceof HTMLElement && targetElement.isContentEditable) {
+    return false;
+  }
+
+  return targetElement.closest(INTERACTIVE_SHORTCUT_TARGET_SELECTOR) === null;
+}
+
 function queueSummary(
   episodes: QueueEpisode[],
   durationForEpisode: (episode: QueueEpisode) => number | null
@@ -358,6 +423,28 @@ export function HomeScreen() {
 
     void reloadQueue();
   }, [reloadKey, reloadQueue]);
+
+  const hasOpenModal = modal !== null || selectedBookForChapters !== null;
+
+  useEffect(() => {
+    if (isMobile || loading || !currentEpisode || hasOpenModal) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!shouldHandleSpacePlaybackToggle(event)) {
+        return;
+      }
+
+      event.preventDefault();
+      playToggle();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [currentEpisode, hasOpenModal, isMobile, loading, playToggle]);
 
   const visibleQueue = queue;
   const queueItemHeight = isMobile ? 116 : 70;
