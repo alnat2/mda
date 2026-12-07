@@ -65,7 +65,7 @@ function getProxyDescription(
     return (
       <>
         {details.map((detail, i) => (
-          <span key={i} className="block">
+          <span key={i} className="block whitespace-nowrap">
             {detail}
           </span>
         ))}
