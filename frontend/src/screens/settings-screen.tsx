@@ -56,10 +56,21 @@ function getProxyDescription(
     const details = [
       proxyStatus.externalIp ? `Current IP: ${proxyStatus.externalIp}` : null,
       proxyStatus.country ? `Geo: ${proxyStatus.country}` : null,
-    ]
-      .filter(Boolean)
-      .join(" • ");
-    return details || "Proxy is on";
+    ].filter(Boolean);
+
+    if (details.length === 0) {
+      return "Proxy is on";
+    }
+
+    return (
+      <>
+        {details.map((detail, i) => (
+          <span key={i} className="block">
+            {detail}
+          </span>
+        ))}
+      </>
+    );
   }
 
   if (proxyStatus?.status === "error") {

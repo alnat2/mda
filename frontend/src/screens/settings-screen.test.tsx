@@ -90,7 +90,10 @@ describe("SettingsScreen", () => {
 
   async function expectProxyIdentityInCard() {
     expect(
-      await screen.findByText("Current IP: 43.32.112.45 • Geo: UK")
+      await screen.findByText("Current IP: 43.32.112.45")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Geo: UK")
     ).toBeInTheDocument();
   }
 
