@@ -30,6 +30,7 @@ describe("ErrorBoundary", () => {
       pathname: "/subscriptions",
       href: "http://192.168.0.222:5050/subscriptions",
       replace: vi.fn(),
+      reload: vi.fn(),
     } as any;
   });
 
@@ -91,11 +92,12 @@ describe("ErrorBoundary", () => {
     ).toBeInTheDocument();
   });
 
-  it("clears auto-reload timestamp and triggers hard navigation when 'Reload application' is clicked", async () => {
+  it("keeps auto-reload cooldown active and calls window.location.reload when 'Reload application' is clicked", async () => {
     const user = userEvent.setup();
-    sessionStorage.setItem(AUTO_RELOAD_KEY, (Date.now() - 2000).toString());
+    const initialTimestamp = Date.now() - 2000;
+    sessionStorage.setItem(AUTO_RELOAD_KEY, initialTimestamp.toString());
 
-    render(
+    const { unmount } = render(
       <ErrorBoundary>
         <ProblematicComponent shouldThrow={true} />
       </ErrorBoundary>
@@ -104,11 +106,21 @@ describe("ErrorBoundary", () => {
     const reloadButton = screen.getByRole("button", { name: "Reload application" });
     await user.click(reloadButton);
 
-    // Timestamp should be cleared
-    expect(sessionStorage.getItem(AUTO_RELOAD_KEY)).toBeNull();
+    const updatedTimestamp = Number(sessionStorage.getItem(AUTO_RELOAD_KEY));
+    expect(updatedTimestamp).toBeGreaterThanOrEqual(initialTimestamp);
+    expect(window.location.reload).toHaveBeenCalledTimes(1);
 
-    // Hard navigation via href
-    expect(window.location.href).toBe("http://192.168.0.222:5050/subscriptions");
+    // Simulate the page reloading and immediately hitting the same persistent error:
+    // ErrorBoundary should display the fallback without triggering a second auto-reload.
+    unmount();
+    render(
+      <ErrorBoundary>
+        <ProblematicComponent shouldThrow={true} />
+      </ErrorBoundary>
+    );
+
+    expect(window.location.replace).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toBeInTheDocument();
   });
 
   it("triggers auto-reload again if last reload occurred longer than the threshold", () => {

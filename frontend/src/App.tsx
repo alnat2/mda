@@ -461,89 +461,83 @@ function AppRoutes() {
           }
         />
       </Route>
-      <Route element={<AuthenticatedAppLayout />}>
+      <Route
+        element={
+          <ProtectedRoute
+            authenticated={authenticated}
+            setupRequired={setupRequired}
+          >
+            <PlaybackProvider>
+              <SubscriptionsCacheProvider>
+                <AuthenticatedAppLayout />
+              </SubscriptionsCacheProvider>
+            </PlaybackProvider>
+          </ProtectedRoute>
+        }
+      >
         <Route
           path="/subscriptions"
           element={
-            <ProtectedRoute
-              authenticated={authenticated}
-              setupRequired={setupRequired}
+            <ScreenErrorBoundary
+              activeNavItem="Subscriptions"
+              resetKey={location.pathname}
+              screenName="Subscriptions"
             >
-              <ScreenErrorBoundary
-                activeNavItem="Subscriptions"
-                resetKey={location.pathname}
-                screenName="Subscriptions"
-              >
-                <SubscriptionsScreen />
-              </ScreenErrorBoundary>
-            </ProtectedRoute>
+              <SubscriptionsScreen />
+            </ScreenErrorBoundary>
           }
         />
         <Route
           path="/home"
           element={
-            <ProtectedRoute
-              authenticated={authenticated}
-              setupRequired={setupRequired}
+            <ScreenErrorBoundary
+              activeNavItem="Player"
+              resetKey={location.pathname}
+              screenName="Player"
             >
-              <ScreenErrorBoundary
-                activeNavItem="Player"
-                resetKey={location.pathname}
-                screenName="Player"
-              >
-                <HomeScreen />
-              </ScreenErrorBoundary>
-            </ProtectedRoute>
+              <HomeScreen />
+            </ScreenErrorBoundary>
           }
         />
         <Route
           path="/audiobooks"
           element={
-            <ProtectedRoute
-              authenticated={authenticated}
-              setupRequired={setupRequired}
+            <ScreenErrorBoundary
+              activeNavItem="Abooks"
+              resetKey={location.pathname}
+              screenName="Audiobooks"
             >
-              <ScreenErrorBoundary
-                activeNavItem="Abooks"
-                resetKey={location.pathname}
-                screenName="Audiobooks"
-              >
-                <AudiobooksScreen onSessionChange={loadSession} />
-              </ScreenErrorBoundary>
-            </ProtectedRoute>
+              <AudiobooksScreen onSessionChange={loadSession} />
+            </ScreenErrorBoundary>
           }
         />
         <Route path="/abooks" element={<Navigate to="/audiobooks" replace />} />
         <Route
           path="/settings"
           element={
-            <ProtectedRoute
-              authenticated={authenticated}
-              setupRequired={setupRequired}
+            <ScreenErrorBoundary
+              activeNavItem="Settings"
+              resetKey={location.pathname}
+              screenName="Settings"
             >
-              <ScreenErrorBoundary
-                activeNavItem="Settings"
-                resetKey={location.pathname}
-                screenName="Settings"
-              >
-                <SettingsScreen onSessionChange={loadSession} />
-              </ScreenErrorBoundary>
-            </ProtectedRoute>
+              <SettingsScreen onSessionChange={loadSession} />
+            </ScreenErrorBoundary>
           }
         />
       </Route>
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to={setupRequired ? "/setup" : authenticatedHome}
+            replace
+          />
+        }
+      />
     </Routes>
   );
 
-  const content = authenticated ? (
-    <PlaybackProvider>
-      <SubscriptionsCacheProvider>{routes}</SubscriptionsCacheProvider>
-    </PlaybackProvider>
-  ) : (
-    routes
-  );
-
-  return <Suspense fallback={<LoadingScreen />}>{content}</Suspense>;
+  return <Suspense fallback={<LoadingScreen />}>{routes}</Suspense>;
 }
 
 function ThemeFaviconSync() {

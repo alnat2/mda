@@ -26,12 +26,30 @@ vi.mock("@/screens/audiobooks-screen", () => ({
   AudiobooksScreen: () => <div>Audiobooks screen content</div>,
 }));
 
-vi.mock("@/lib/playback-context", () => ({
-  PlaybackProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  usePlaybackDispatch: () => ({
-    reloadQueue: vi.fn(),
-  }),
-}));
+vi.mock("@/lib/playback-context", async () => {
+  const { createContext, useContext } = await import("react");
+  const reloadQueue = vi.fn();
+  const PlaybackDispatchTestContext = createContext<{
+    reloadQueue: typeof reloadQueue;
+  } | null>(null);
+
+  return {
+    PlaybackProvider: ({ children }: { children: React.ReactNode }) => (
+      <PlaybackDispatchTestContext.Provider value={{ reloadQueue }}>
+        {children}
+      </PlaybackDispatchTestContext.Provider>
+    ),
+    usePlaybackDispatch: () => {
+      const context = useContext(PlaybackDispatchTestContext);
+      if (!context) {
+        throw new Error(
+          "usePlaybackDispatch must be used within PlaybackProvider"
+        );
+      }
+      return context;
+    },
+  };
+});
 
 describe("App persistent layout navigation", () => {
   beforeEach(() => {

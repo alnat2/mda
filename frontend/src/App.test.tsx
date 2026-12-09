@@ -53,12 +53,31 @@ const playbackProviderMock = vi.fn(
 
 const reloadQueueMock = vi.fn();
 
-vi.mock("@/lib/playback-context", () => ({
-  PlaybackProvider: (props: { children: ReactNode }) => playbackProviderMock(props),
-  usePlaybackDispatch: () => ({
-    reloadQueue: reloadQueueMock,
-  }),
-}));
+vi.mock("@/lib/playback-context", async () => {
+  const { createContext, useContext } = await import("react");
+  const PlaybackDispatchTestContext = createContext<{
+    reloadQueue: typeof reloadQueueMock;
+  } | null>(null);
+
+  return {
+    PlaybackProvider: (props: { children: ReactNode }) => (
+      <PlaybackDispatchTestContext.Provider
+        value={{ reloadQueue: reloadQueueMock }}
+      >
+        {playbackProviderMock(props)}
+      </PlaybackDispatchTestContext.Provider>
+    ),
+    usePlaybackDispatch: () => {
+      const context = useContext(PlaybackDispatchTestContext);
+      if (!context) {
+        throw new Error(
+          "usePlaybackDispatch must be used within PlaybackProvider"
+        );
+      }
+      return context;
+    },
+  };
+});
 
 vi.mock("@/components/mda", async () => {
   const actual = await vi.importActual<Record<string, unknown>>("@/components/mda");
@@ -98,8 +117,17 @@ vi.mock("@/screens/settings-screen", () => ({
   SettingsScreen: (props: unknown) => settingsScreenMock(props),
 }));
 
+const audiobooksScreenMock = vi.fn((props?: unknown) => {
+  void props;
+  return <div>Audiobooks screen</div>;
+});
+
 vi.mock("@/screens/subscriptions-screen", () => ({
   SubscriptionsScreen: () => subscriptionsScreenMock(),
+}));
+
+vi.mock("@/screens/audiobooks-screen", () => ({
+  AudiobooksScreen: (props: unknown) => audiobooksScreenMock(props),
 }));
 
 describe("App routing", () => {
@@ -118,6 +146,7 @@ describe("App routing", () => {
     loginScreenMock.mockClear();
     subscriptionsScreenMock.mockClear();
     homeScreenMock.mockClear();
+    audiobooksScreenMock.mockClear();
     settingsScreenMock.mockClear();
     playbackProviderMock.mockClear();
     playbackProviderMountSpy.mockClear();
@@ -189,6 +218,93 @@ describe("App routing", () => {
     render(<App />);
 
     expect(await screen.findByText("Settings screen")).toBeInTheDocument();
+  });
+
+  it.each(["/home", "/subscriptions", "/audiobooks", "/abooks", "/settings"])(
+    "redirects unauthenticated user from %s to login without rendering layout outside PlaybackProvider",
+    async (path) => {
+      window.history.replaceState({}, "", path);
+      mockSession({
+        authenticated: false,
+        user: null,
+        setupRequired: false,
+      });
+
+      render(<App />);
+
+      expect(await screen.findByText("Login screen")).toBeInTheDocument();
+      expect(playbackProviderMock).not.toHaveBeenCalled();
+      expect(homeScreenMock).not.toHaveBeenCalled();
+      expect(subscriptionsScreenMock).not.toHaveBeenCalled();
+      expect(audiobooksScreenMock).not.toHaveBeenCalled();
+      expect(settingsScreenMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(["/home", "/abooks"])(
+    "redirects setup-required user from %s to setup without rendering layout outside PlaybackProvider",
+    async (path) => {
+      window.history.replaceState({}, "", path);
+      mockSession({
+        authenticated: false,
+        user: null,
+        setupRequired: true,
+      });
+
+      render(<App />);
+
+      expect(await screen.findByText("Setup screen")).toBeInTheDocument();
+      expect(playbackProviderMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it("shows loading screen on protected route while session is pending and then redirects unauthenticated user to login", async () => {
+    window.history.replaceState({}, "", "/home");
+    let resolveSession: (session: AuthSession) => void;
+    vi.spyOn(api.auth, "session").mockReturnValue(
+      new Promise<AuthSession>((resolve) => {
+        resolveSession = resolve;
+      })
+    );
+
+    render(<App />);
+
+    expect(await screen.findByText("Loading mda")).toBeInTheDocument();
+    expect(playbackProviderMock).not.toHaveBeenCalled();
+
+    resolveSession!({
+      authenticated: false,
+      user: null,
+      setupRequired: false,
+    });
+
+    expect(await screen.findByText("Login screen")).toBeInTheDocument();
+    expect(playbackProviderMock).not.toHaveBeenCalled();
+  });
+
+  it("routes unknown paths to login when unauthenticated and home when authenticated", async () => {
+    window.history.replaceState({}, "", "/missing-route");
+    mockSession({
+      authenticated: false,
+      user: null,
+      setupRequired: false,
+    });
+
+    const { unmount } = render(<App />);
+    expect(await screen.findByText("Login screen")).toBeInTheDocument();
+    expect(playbackProviderMock).not.toHaveBeenCalled();
+    unmount();
+
+    window.history.replaceState({}, "", "/missing-route");
+    mockSession({
+      authenticated: true,
+      user: { id: 1, username: "qa" },
+      setupRequired: false,
+    });
+
+    render(<App />);
+    expect(await screen.findByText("Home screen")).toBeInTheDocument();
+    expect(playbackProviderMock).toHaveBeenCalled();
   });
 
   it("drops protected UI and routes to login after an API 401", async () => {

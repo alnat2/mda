@@ -171,3 +171,59 @@ test("returns to login when a protected request finds an expired session", async
   await expect(cachedPodcastHeading).toHaveCount(0);
   await expect(page.getByText("Authentication is required")).toHaveCount(0);
 });
+
+for (const viewport of [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "mobile", width: 360, height: 800 },
+]) {
+  test(`redirects unauthenticated direct protected route visits to login on ${viewport.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await installAppShellApiMocks(page);
+
+    await page.route("**/api/auth/session", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          authenticated: false,
+          user: null,
+          setupRequired: false,
+        }),
+      });
+    });
+
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => {
+      pageErrors.push(error.message);
+    });
+
+    for (const path of [
+      "/home",
+      "/subscriptions",
+      "/audiobooks",
+      "/abooks",
+      "/settings",
+    ]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/login$/);
+      await expect(
+        page.getByRole("heading", { name: "Log in and keep listening" })
+      ).toBeVisible();
+      await expect(page.getByText("Something went wrong")).toHaveCount(0);
+      await expect(
+        page.getByText(/usePlaybackDispatch must be used within PlaybackProvider/)
+      ).toHaveCount(0);
+    }
+
+    // Reloading after redirect to /login must remain clean with no error boundary
+    await page.reload();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByText("Something went wrong")).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+  });
+}

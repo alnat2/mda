@@ -23,16 +23,6 @@ function safeSetSessionStorage(key: string, value: string): void {
   }
 }
 
-export function safeRemoveSessionStorage(key: string): void {
-  try {
-    if (typeof window !== "undefined" && window.sessionStorage) {
-      window.sessionStorage.removeItem(key);
-    }
-  } catch {
-    // Ignore quota or security errors
-  }
-}
-
 type ErrorBoundaryProps = {
   children: ReactNode;
 };
@@ -71,9 +61,11 @@ export class ErrorBoundary extends Component<
   }
 
   private handleManualReload = () => {
-    safeRemoveSessionStorage(AUTO_RELOAD_KEY);
+    // Keep the cooldown active across this manual reload so a persistent crash
+    // shows the fallback immediately instead of triggering a second auto-reload.
+    safeSetSessionStorage(AUTO_RELOAD_KEY, Date.now().toString());
     if (typeof window !== "undefined") {
-      window.location.href = window.location.origin + window.location.pathname;
+      window.location.reload();
     }
   };
 
