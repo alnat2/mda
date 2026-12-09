@@ -1,6 +1,6 @@
 import { Component, type ReactNode, type ErrorInfo } from "react";
 
-export const AUTO_RELOAD_KEY = "mpod_last_auto_reload";
+export const AUTO_RELOAD_KEY = "mda_last_auto_reload";
 export const AUTO_RELOAD_INTERVAL_MS = 10_000;
 
 function safeGetSessionStorage(key: string): string | null {

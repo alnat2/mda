@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { AddPodcast, ModalScreen } from "@/components/mpod";
+import { AddPodcast, ModalScreen } from "@/components/mda";
 import { api } from "@/lib/api";
 
 import { getErrorMessage } from "./screen-utils";

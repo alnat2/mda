@@ -72,7 +72,7 @@ html,
   overscroll-behavior: none;
 }
 
-.mpod-scroll {
+.mda-scroll {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;

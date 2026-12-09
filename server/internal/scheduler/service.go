@@ -11,7 +11,7 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/cross/mpod/server/internal/settings"
+	"github.com/cross/mda/server/internal/settings"
 )
 
 const jobName = "daily_refresh"

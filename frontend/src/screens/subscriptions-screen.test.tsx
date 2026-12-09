@@ -80,7 +80,7 @@ vi.mock("./add-podcast-modal", () => ({
   AddPodcastModal: () => null,
 }));
 
-vi.mock("@/components/mpod", () => ({
+vi.mock("@/components/mda", () => ({
   AppShell: ({
     children,
   }: {

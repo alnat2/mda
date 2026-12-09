@@ -1,6 +1,6 @@
-# mpod Screens
+# mda Screens
 
-This document describes the recommended screen structure for mpod based on the general user flow.
+This document describes the recommended screen structure for mda based on the general user flow.
 It is intended to guide frontend routing, layout, and component planning.
 
 ## Screen Model
@@ -313,7 +313,7 @@ Behavior:
 
 UX notes:
 - this should be central to the app experience
-- it allows browsing and listening to coexist, which is important for mpod
+- it allows browsing and listening to coexist, which is important for mda
 - mobile playback controls should be treated as first-class, not as a desktop afterthought
 
 ## Supporting Overlays And Dialogs

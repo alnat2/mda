@@ -1,6 +1,6 @@
 import { Component, Fragment, type ErrorInfo, type ReactNode } from "react";
 
-import { AppShell } from "@/components/mpod";
+import { AppShell } from "@/components/mda";
 import { Button } from "@/components/ui/button";
 import { CHUNK_RELOAD_STORAGE_KEY } from "@/lib/lazy-retry";
 import { clearCachedAudiobooks, clearCachedSettings } from "@/lib/screen-cache";
@@ -80,7 +80,7 @@ export class ScreenErrorBoundary extends Component<
                 </h1>
                 <p className="text-sm leading-5 text-muted-foreground">
                   This screen stopped unexpectedly. Retry it without reloading
-                  the rest of mpod, or reload the application.
+                  the rest of mda, or reload the application.
                 </p>
 
                 {this.state.error && (

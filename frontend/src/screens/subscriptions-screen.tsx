@@ -13,7 +13,7 @@ import {
   ModalScreen,
   PodcastCard,
   ShowNotes,
-} from "@/components/mpod";
+} from "@/components/mda";
 import { api } from "@/lib/api";
 import { usePlaybackDispatch } from "@/lib/playback-context";
 import {

@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cross/mpod/server/internal/config"
-	"github.com/cross/mpod/server/internal/storage"
+	"github.com/cross/mda/server/internal/config"
+	"github.com/cross/mda/server/internal/storage"
 )
 
 func TestNewRejectsUnusableDownloadsPath(t *testing.T) {
@@ -27,7 +27,7 @@ func TestNewRejectsUnusableDownloadsPath(t *testing.T) {
 
 	t.Setenv("SESSION_SECRET", "test-secret")
 	t.Setenv("APP_ENV", "development")
-	t.Setenv("DB_PATH", filepath.Join(dataDir, "mpod.sqlite"))
+	t.Setenv("DB_PATH", filepath.Join(dataDir, "mda.sqlite"))
 	t.Setenv("DATA_DIR", dataDir)
 	t.Setenv("DOWNLOADS_DIR", downloadsPath)
 	t.Setenv("SOCKS5_HOST", "")
@@ -41,7 +41,7 @@ func TestNewRejectsUnusableDownloadsPath(t *testing.T) {
 
 func TestNewCleansExpiredSessionsAtStartup(t *testing.T) {
 	dataDir := t.TempDir()
-	dbPath := filepath.Join(dataDir, "mpod.sqlite")
+	dbPath := filepath.Join(dataDir, "mda.sqlite")
 	downloadsDir := filepath.Join(dataDir, "downloads")
 	db, err := storage.Open(dbPath)
 	if err != nil {

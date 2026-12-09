@@ -7,7 +7,7 @@ import {
   ViewOffIcon,
 } from "@hugeicons/core-free-icons";
 
-import { EpisodeRow, PlaylistQueue } from "@/components/mpod";
+import { EpisodeRow, PlaylistQueue } from "@/components/mda";
 import { Button } from "@/components/ui/button";
 import { api, type Episode } from "@/lib/api";
 import type {
@@ -78,7 +78,7 @@ export function SubscriptionsMobileEpisodeList({
   return (
     <PlaylistQueue
       className="min-h-0 w-full flex-1"
-      bodyClassName="mpod-scroll block min-h-0 flex-1 overflow-y-auto pb-20"
+      bodyClassName="mda-scroll block min-h-0 flex-1 overflow-y-auto pb-20"
       bodyRef={episodeListRef}
       bodyOnScroll={onEpisodeScroll}
       summary={episodeSummaryLabel(

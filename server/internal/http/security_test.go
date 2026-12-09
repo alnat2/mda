@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cross/mpod/server/internal/config"
+	"github.com/cross/mda/server/internal/config"
 	nethttp "net/http"
 	"net/http/httptest"
 )
@@ -37,7 +37,7 @@ func TestStateChangingAPIRejectsForeignOrigin(t *testing.T) {
 	handler, _ := newTestRouter(t)
 	req := httptest.NewRequest(
 		nethttp.MethodPost,
-		"http://mpod.test/api/auth/register",
+		"http://mda.test/api/auth/register",
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
 	req.Header.Set("Origin", "https://attacker.example")
@@ -52,10 +52,10 @@ func TestStateChangingAPIAllowsMatchingOrigin(t *testing.T) {
 	handler, _ := newTestRouter(t)
 	req := httptest.NewRequest(
 		nethttp.MethodPost,
-		"http://mpod.test/api/auth/register",
+		"http://mda.test/api/auth/register",
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
-	req.Header.Set("Origin", "http://mpod.test")
+	req.Header.Set("Origin", "http://mda.test")
 	rec := httptest.NewRecorder()
 
 	handler.ServeHTTP(rec, req)
@@ -72,10 +72,10 @@ func TestStateChangingAPIAllowsMatchingForwardedHTTPSOrigin(t *testing.T) {
 	})
 	req := httptest.NewRequest(
 		nethttp.MethodPost,
-		"http://mpod.test/api/auth/register",
+		"http://mda.test/api/auth/register",
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
-	req.Header.Set("Origin", "https://mpod.test")
+	req.Header.Set("Origin", "https://mda.test")
 	req.Header.Set("X-Forwarded-Proto", "https")
 	rec := httptest.NewRecorder()
 
@@ -97,8 +97,8 @@ func TestStateChangingAPIAllowsMatchingXForwardedHost(t *testing.T) {
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
 	req.Host = "127.0.0.1:8080"
-	req.Header.Set("Origin", "https://mpod.beloglazkin.work")
-	req.Header.Set("X-Forwarded-Host", "mpod.beloglazkin.work")
+	req.Header.Set("Origin", "https://mda.beloglazkin.work")
+	req.Header.Set("X-Forwarded-Host", "mda.beloglazkin.work")
 	req.Header.Set("X-Forwarded-Proto", "https")
 	rec := httptest.NewRecorder()
 
@@ -120,8 +120,8 @@ func TestStateChangingAPIAllowsMatchingXForwardedHostWithMultipleProxies(t *test
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
 	req.Host = "127.0.0.1:8080"
-	req.Header.Set("Origin", "https://mpod.beloglazkin.work")
-	req.Header.Set("X-Forwarded-Host", "mpod.beloglazkin.work, 192.168.0.222")
+	req.Header.Set("Origin", "https://mda.beloglazkin.work")
+	req.Header.Set("X-Forwarded-Host", "mda.beloglazkin.work, 192.168.0.222")
 	req.Header.Set("X-Forwarded-Proto", "https")
 	rec := httptest.NewRecorder()
 
@@ -143,8 +143,8 @@ func TestStateChangingAPIAllowsMatchingRFC7239ForwardedHeader(t *testing.T) {
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
 	req.Host = "127.0.0.1:8080"
-	req.Header.Set("Origin", "https://mpod.beloglazkin.work")
-	req.Header.Set("Forwarded", "proto=https;host=\"mpod.beloglazkin.work\"")
+	req.Header.Set("Origin", "https://mda.beloglazkin.work")
+	req.Header.Set("Forwarded", "proto=https;host=\"mda.beloglazkin.work\"")
 	rec := httptest.NewRecorder()
 
 	handler.ServeHTTP(rec, req)
@@ -165,8 +165,8 @@ func TestStateChangingAPIAllowsMatchingForwardedDefaultPort(t *testing.T) {
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
 	req.Host = "127.0.0.1:8080"
-	req.Header.Set("Origin", "https://mpod.beloglazkin.work")
-	req.Header.Set("X-Forwarded-Host", "mpod.beloglazkin.work:443")
+	req.Header.Set("Origin", "https://mda.beloglazkin.work")
+	req.Header.Set("X-Forwarded-Host", "mda.beloglazkin.work:443")
 	req.Header.Set("X-Forwarded-Proto", "https")
 	rec := httptest.NewRecorder()
 
@@ -189,7 +189,7 @@ func TestStateChangingAPIRejectsMismatchedXForwardedHost(t *testing.T) {
 	)
 	req.Host = "127.0.0.1:8080"
 	req.Header.Set("Origin", "https://attacker.example")
-	req.Header.Set("X-Forwarded-Host", "mpod.beloglazkin.work")
+	req.Header.Set("X-Forwarded-Host", "mda.beloglazkin.work")
 	req.Header.Set("X-Forwarded-Proto", "https")
 	rec := httptest.NewRecorder()
 
@@ -210,7 +210,7 @@ func TestStateChangingAPIRejectsMismatchedRFC7239ForwardedHost(t *testing.T) {
 	)
 	req.Host = "127.0.0.1:8080"
 	req.Header.Set("Origin", "https://attacker.example")
-	req.Header.Set("Forwarded", "proto=https;host=\"mpod.beloglazkin.work\"")
+	req.Header.Set("Forwarded", "proto=https;host=\"mda.beloglazkin.work\"")
 	rec := httptest.NewRecorder()
 
 	handler.ServeHTTP(rec, req)
@@ -229,8 +229,8 @@ func TestStateChangingAPIAllowsMatchingRFC7239ForwardedMultiHop(t *testing.T) {
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
 	req.Host = "127.0.0.1:8080"
-	req.Header.Set("Origin", "https://mpod.beloglazkin.work")
-	req.Header.Set("Forwarded", "proto=https;host=\"mpod.beloglazkin.work\", proto=http;host=\"internal-hop\"")
+	req.Header.Set("Origin", "https://mda.beloglazkin.work")
+	req.Header.Set("Forwarded", "proto=https;host=\"mda.beloglazkin.work\", proto=http;host=\"internal-hop\"")
 	rec := httptest.NewRecorder()
 
 	handler.ServeHTTP(rec, req)
@@ -251,8 +251,8 @@ func TestStateChangingAPIPrioritizesRFC7239OverXForwardedHeaders(t *testing.T) {
 		bytes.NewReader([]byte(`{"username":"admin","password":"secret"}`)),
 	)
 	req.Host = "127.0.0.1:8080"
-	req.Header.Set("Origin", "https://mpod.beloglazkin.work")
-	req.Header.Set("Forwarded", "proto=https;host=\"mpod.beloglazkin.work\"")
+	req.Header.Set("Origin", "https://mda.beloglazkin.work")
+	req.Header.Set("Forwarded", "proto=https;host=\"mda.beloglazkin.work\"")
 	req.Header.Set("X-Forwarded-Host", "other.example")
 	req.Header.Set("X-Forwarded-Proto", "http")
 	rec := httptest.NewRecorder()

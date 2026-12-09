@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/cross/mpod/server/internal/remote"
-	"github.com/cross/mpod/server/internal/storage"
+	"github.com/cross/mda/server/internal/remote"
+	"github.com/cross/mda/server/internal/storage"
 	"github.com/mmcdole/gofeed"
 )
 
@@ -37,7 +37,7 @@ var (
 )
 
 const (
-	feedUserAgent       = "mpod/1.0 (+self-hosted podcast client)"
+	feedUserAgent       = "mda/1.0 (+self-hosted podcast client)"
 	feedAccept          = "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.1"
 	MaxOPMLFeedURLs     = 1000
 	feedProxyAttempts   = 2 // Initial request plus one short retry before the direct fallback.
@@ -547,7 +547,7 @@ func (s *Service) ExportOPML(ctx context.Context) ([]byte, error) {
 	document := opmlDocument{
 		Version: "2.0",
 		Head: opmlHead{
-			Title: "mpod subscriptions",
+			Title: "mda subscriptions",
 		},
 		Body: opmlBody{
 			Outlines: outlines,

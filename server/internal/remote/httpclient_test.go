@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cross/mpod/server/internal/config"
+	"github.com/cross/mda/server/internal/config"
 )
 
 func TestNewHTTPClientUsesDefaultTimeout(t *testing.T) {

@@ -1,11 +1,11 @@
-# mpod - Product Decisions
+# mda - Product Decisions
 
-This document captures implementation decisions that refine the product requirements in [prd.md](/Users/cross/Documents/mpod/prd.md). These decisions are intended to remove ambiguity before implementation starts.
+This document captures implementation decisions that refine the product requirements in [prd.md](/Users/cross/Documents/mda/prd.md). These decisions are intended to remove ambiguity before implementation starts.
 
 ## Auth Bootstrap
 
 ### Decision
-mpod is a single-user personal application with no public multi-user registration. The only user is created through a one-time initial registration flow when the application starts with an empty database.
+mda is a single-user personal application with no public multi-user registration. The only user is created through a one-time initial registration flow when the application starts with an empty database.
 
 ### Rules
 - The application is allowed to start with an empty `users` table.
@@ -44,7 +44,7 @@ mpod is a single-user personal application with no public multi-user registratio
 ## API Shape
 
 ### Decision
-mpod uses a small JSON REST API under `/api` with session-based authentication. The API is intentionally minimal and unpaginated for MVP.
+mda uses a small JSON REST API under `/api` with session-based authentication. The API is intentionally minimal and unpaginated for MVP.
 
 ### Rules
 - Base path is `/api`
@@ -1002,7 +1002,7 @@ Podcast unsubscribe keeps a 15-second undo window. During that window, the app k
 ## Scheduler Behavior
 
 ### Decision
-mpod uses a single built-in scheduler in the backend process to refresh podcast feeds once per day at a user-defined time.
+mda uses a single built-in scheduler in the backend process to refresh podcast feeds once per day at a user-defined time.
 
 ### Rules
 - There is one global daily refresh time for the whole application.
@@ -1222,7 +1222,7 @@ if the column is currently NULL. Duration reading is implemented in the leaf pac
 ## Docker / Runtime Defaults
 
 ### Decision
-mpod runs as a single container application with local persistent storage. Runtime behavior is configured through environment variables with simple defaults suitable for personal self-hosting.
+mda runs as a single container application with local persistent storage. Runtime behavior is configured through environment variables with simple defaults suitable for personal self-hosting.
 
 ### Rules
 - The application runs as one service.
@@ -1238,7 +1238,7 @@ mpod runs as a single container application with local persistent storage. Runti
 
 ### Storage Defaults
 - Base data directory: `/data`
-- SQLite database path: `/data/mpod.sqlite`
+- SQLite database path: `/data/mda.sqlite`
 - Download directory: `/data/downloads`
 
 ### Persistent Volumes
@@ -1255,7 +1255,7 @@ Recommended Docker volume mount:
 Required:
 - `PORT=5050`
 - `DATA_DIR=/data`
-- `DB_PATH=/data/mpod.sqlite`
+- `DB_PATH=/data/mda.sqlite`
 - `DOWNLOADS_DIR=/data/downloads`
 - `SESSION_SECRET=change-me`
 - `TZ=UTC`
@@ -1283,8 +1283,8 @@ Deployment note:
 ### Proxy Behavior
 - Backend outbound targets sourced from user input or podcast feeds must use `http` or `https` and must not contain embedded URL credentials.
 - The same outbound URL policy must be applied to the initial request and every redirect target, whether proxy usage is enabled or disabled.
-- Private, loopback, and link-local HTTP(S) targets remain allowed because mpod is a trusted single-user self-hosted application and may consume feeds or media hosted on the local network.
-- Endpoints that cause backend fetches remain session-authenticated; the authenticated user is allowed to intentionally access local-network podcast sources through mpod.
+- Private, loopback, and link-local HTTP(S) targets remain allowed because mda is a trusted single-user self-hosted application and may consume feeds or media hosted on the local network.
+- Endpoints that cause backend fetches remain session-authenticated; the authenticated user is allowed to intentionally access local-network podcast sources through mda.
 - SOCKS5 proxy configuration is optional.
 - Default proxy runtime values are `SOCKS5_HOST=192.168.0.222` and `SOCKS5_PORT=1080`.
 - If proxy variables are provided and proxy usage is enabled in Settings, they are used for:
@@ -1312,8 +1312,8 @@ Deployment note:
 
 ### Docker Compose Vision
 Recommended Compose setup:
-- one service: `mpod`
-- one persistent volume: `mpod_data`
+- one service: `mda`
+- one persistent volume: `mda_data`
 - restart policy enabled
 - environment variables defined directly or via `.env`
 - port mapping `5050:5050`
@@ -1321,7 +1321,7 @@ Recommended Compose setup:
 ### Example Runtime Shape
 ```yaml
 services:
-  mpod:
+  mda:
     build: .
     ports:
       - "5050:5050"
@@ -1331,15 +1331,15 @@ services:
       TZ: UTC
       SESSION_SECRET: change-me
       DATA_DIR: /data
-      DB_PATH: /data/mpod.sqlite
+      DB_PATH: /data/mda.sqlite
       DOWNLOADS_DIR: /data/downloads
       DAILY_REFRESH_TIME: "03:00"
     volumes:
-      - mpod_data:/data
+      - mda_data:/data
     restart: unless-stopped
 
 volumes:
-  mpod_data:
+  mda_data:
 ```
 
 ### Notes
@@ -1436,7 +1436,7 @@ The app should reject unsafe session secret configuration in production.
 ## Audiobook Support
 
 ### Decision
-mpod supports local audiobook playback with cross-device sync. Audiobooks are scanned from a configured local directory (`AUDIOBOOKS_DIR`, default `/share/audio/abooks/`), watched automatically via Linux `inotify`, and played directly without server-side transcoding.
+mda supports local audiobook playback with cross-device sync. Audiobooks are scanned from a configured local directory (`AUDIOBOOKS_DIR`, default `/share/audio/abooks/`), watched automatically via Linux `inotify`, and played directly without server-side transcoding.
 
 ### File Formats
 - Supported audio formats are strictly `.mp3`, `.m4b`, and `.m4a`.
@@ -1524,8 +1524,8 @@ The scanner traverses `AUDIOBOOKS_DIR` using standard recursive directory walkin
 3. **Priority 3 (Official Fallback):** When no local image or embedded artwork is present, the app renders the official 3D audiobook fallback artwork (`fallback-audio`).
 
 ### File Safety & Deletion Policy
-- Audiobook files on disk are permanent library media assets. mpod treats the audiobook directory as strictly read-only.
-- mpod **never deletes** audiobook files or folders from disk under any circumstances (neither automatically upon playback completion or playlist removal, nor manually via any UI action).
+- Audiobook files on disk are permanent library media assets. mda treats the audiobook directory as strictly read-only.
+- mda **never deletes** audiobook files or folders from disk under any circumstances (neither automatically upon playback completion or playlist removal, nor manually via any UI action).
 - There is no user-facing action to delete an audiobook from the library or delete its metadata independently of the scanner.
 - The only audiobook removal action in the product UI removes a book or chapter selection from the playlist.
 - Playlist removal and listened-state changes affect only database state; source media remains untouched.

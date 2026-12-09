@@ -20,18 +20,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cross/mpod/server/internal/audiobooks"
-	"github.com/cross/mpod/server/internal/auth"
-	"github.com/cross/mpod/server/internal/config"
-	"github.com/cross/mpod/server/internal/downloads"
-	"github.com/cross/mpod/server/internal/episodes"
-	"github.com/cross/mpod/server/internal/playback"
-	"github.com/cross/mpod/server/internal/playlist"
-	"github.com/cross/mpod/server/internal/podcasts"
-	"github.com/cross/mpod/server/internal/remote"
-	"github.com/cross/mpod/server/internal/scheduler"
-	"github.com/cross/mpod/server/internal/settings"
-	"github.com/cross/mpod/server/internal/storage"
+	"github.com/cross/mda/server/internal/audiobooks"
+	"github.com/cross/mda/server/internal/auth"
+	"github.com/cross/mda/server/internal/config"
+	"github.com/cross/mda/server/internal/downloads"
+	"github.com/cross/mda/server/internal/episodes"
+	"github.com/cross/mda/server/internal/playback"
+	"github.com/cross/mda/server/internal/playlist"
+	"github.com/cross/mda/server/internal/podcasts"
+	"github.com/cross/mda/server/internal/remote"
+	"github.com/cross/mda/server/internal/scheduler"
+	"github.com/cross/mda/server/internal/settings"
+	"github.com/cross/mda/server/internal/storage"
 )
 
 func TestProtectedRouteRequiresAuth(t *testing.T) {
@@ -79,7 +79,7 @@ func TestRegisterCreatesSessionAndSessionEndpointReflectsAuth(t *testing.T) {
 		t.Fatalf("expected 200, got %d body=%s", rec.Code, rec.Body.String())
 	}
 	cookies := rec.Result().Cookies()
-	if len(cookies) == 0 || cookies[0].Name != "mpod_session" || cookies[0].Value == "" {
+	if len(cookies) == 0 || cookies[0].Name != "mda_session" || cookies[0].Value == "" {
 		t.Fatalf("expected session cookie, got %+v", cookies)
 	}
 
@@ -1135,7 +1135,7 @@ func TestLogoutClearsCookie(t *testing.T) {
 		t.Fatalf("expected 200, got %d body=%s", rec.Code, rec.Body.String())
 	}
 	cookies := rec.Result().Cookies()
-	if len(cookies) == 0 || cookies[0].Name != "mpod_session" || cookies[0].MaxAge != -1 {
+	if len(cookies) == 0 || cookies[0].Name != "mda_session" || cookies[0].MaxAge != -1 {
 		t.Fatalf("expected cleared session cookie, got %+v", cookies)
 	}
 }
@@ -3872,7 +3872,7 @@ func TestPodcastEpisodesListAndExportOPML(t *testing.T) {
 	if got := exportRec.Header().Get("Content-Type"); !strings.Contains(got, "text/x-opml") {
 		t.Fatalf("expected OPML content type, got %q", got)
 	}
-	if got := exportRec.Header().Get("Content-Disposition"); !strings.Contains(got, `attachment; filename="mpod-subscriptions.opml"`) {
+	if got := exportRec.Header().Get("Content-Disposition"); !strings.Contains(got, `attachment; filename="mda-subscriptions.opml"`) {
 		t.Fatalf("expected attachment disposition, got %q", got)
 	}
 }

@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/cross/mpod/server/internal/downloads"
-	"github.com/cross/mpod/server/internal/storage"
+	"github.com/cross/mda/server/internal/downloads"
+	"github.com/cross/mda/server/internal/storage"
 )
 
 func TestSetListenedDeletesDownloadedFile(t *testing.T) {

@@ -10,7 +10,7 @@ import { expectNoA11yViolations } from "@/test/axe";
 
 import { SettingsScreen } from "./settings-screen";
 
-vi.mock("@/components/mpod", () => ({
+vi.mock("@/components/mda", () => ({
   AppShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   PageHeader: ({
     title,

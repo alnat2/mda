@@ -1,9 +1,9 @@
-# mpod
+# mda
 
-mpod is a personal self-hosted web app for managing podcasts and a local audiobook library. It is designed for a single user and focuses on one listening workflow: subscribe to podcasts, browse read-only audiobook files, build a mixed playlist, and resume playback across devices.
+mda is a personal self-hosted web app for managing podcasts and a local audiobook library. It is designed for a single user and focuses on one listening workflow: subscribe to podcasts, browse read-only audiobook files, build a mixed playlist, and resume playback across devices.
 It is a browser-based application, not a CLI tool or a native desktop/mobile app.
 
-This repository has a working Go backend and React frontend. Current work focuses on aligning the newer audiobook library, mixed playlist, playback persistence, and UX with the approved product model. The core product scope is defined in [prd.md](/Users/cross/Documents/mpod/prd.md), with implementation decisions in [docs/product-decisions.md](/Users/cross/Documents/mpod/docs/product-decisions.md) and system structure in [docs/architecture.md](/Users/cross/Documents/mpod/docs/architecture.md).
+This repository has a working Go backend and React frontend. Current work focuses on aligning the newer audiobook library, mixed playlist, playback persistence, and UX with the approved product model. The core product scope is defined in [prd.md](/Users/cross/Documents/mda/prd.md), with implementation decisions in [docs/product-decisions.md](/Users/cross/Documents/mda/docs/product-decisions.md) and system structure in [docs/architecture.md](/Users/cross/Documents/mda/docs/architecture.md).
 
 ## Goals
 
@@ -62,17 +62,17 @@ Out of scope for MVP:
 
 ## Current Documentation
 
-- Product requirements: [prd.md](/Users/cross/Documents/mpod/prd.md)
-- Product decisions: [docs/product-decisions.md](/Users/cross/Documents/mpod/docs/product-decisions.md)
-- Architecture: [docs/architecture.md](/Users/cross/Documents/mpod/docs/architecture.md)
-- Suggested project chat lanes: [docs/chat-map.md](/Users/cross/Documents/mpod/docs/chat-map.md)
+- Product requirements: [prd.md](/Users/cross/Documents/mda/prd.md)
+- Product decisions: [docs/product-decisions.md](/Users/cross/Documents/mda/docs/product-decisions.md)
+- Architecture: [docs/architecture.md](/Users/cross/Documents/mda/docs/architecture.md)
+- Suggested project chat lanes: [docs/chat-map.md](/Users/cross/Documents/mda/docs/chat-map.md)
 
 ## Planned Runtime Defaults
 
 Current intended defaults:
 - app port: `5050`
 - base data directory: `/data`
-- database path: `/data/mpod.sqlite`
+- database path: `/data/mda.sqlite`
 - downloads path: `/data/downloads`
 - audiobooks path: `/share/audio/abooks/`
 - one container, persistent volume for app data + mounted audiobooks directory (read-only)
@@ -121,7 +121,7 @@ Current backend capabilities include:
 - daily refresh settings, proxy on/off settings, proxy runtime status, and scheduler status
 
 Backend test/bootstrap notes:
-- see [server/TESTING.md](/Users/cross/Documents/mpod/server/TESTING.md)
+- see [server/TESTING.md](/Users/cross/Documents/mda/server/TESTING.md)
 
 Frontend checks run from `frontend/`:
 - `npm test` runs the Vitest suite

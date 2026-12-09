@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 
-import type { PlaybackSpeedLabel } from "@/components/mpod/playback";
+import type { PlaybackSpeedLabel } from "@/components/mda/playback";
 import type { AudiobookTrack, PlaybackQueueEpisode } from "./api";
 
 export type QueueEpisode = PlaybackQueueEpisode;

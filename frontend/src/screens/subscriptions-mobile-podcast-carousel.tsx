@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { PodcastCard } from "@/components/mpod";
+import { PodcastCard } from "@/components/mda";
 import {
   Carousel,
   CarouselContent,

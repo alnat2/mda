@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { RefreshDotIcon } from "@hugeicons/core-free-icons";
 
-import { AppShell, FileManagerItem, PageHeader } from "@/components/mpod";
+import { AppShell, FileManagerItem, PageHeader } from "@/components/mda";
 import { cn } from "@/lib/utils";
 import {
   Breadcrumb,
@@ -12,7 +12,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { AudiobookChaptersModal } from "@/components/mpod/audiobook-chapters-modal";
+import { AudiobookChaptersModal } from "@/components/mda/audiobook-chapters-modal";
 import { api, type Audiobook, type AudiobookTrack } from "@/lib/api";
 import { usePlaybackDispatch } from "@/lib/playback-context";
 import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
@@ -331,7 +331,7 @@ export function AudiobooksScreen(props: AudiobooksScreenProps = {}) {
             {error && <ErrorBanner>{error}</ErrorBanner>}
           </ScreenBannerStack>
 
-          <div className="mpod-scroll -mx-1.5 flex h-full min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-1.5 pt-2 pb-5 md:pb-6">
+          <div className="mda-scroll -mx-1.5 flex h-full min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-1.5 pt-2 pb-5 md:pb-6">
             {/* Breadcrumb Navigation */}
         <Breadcrumb
           ref={breadcrumbRef}

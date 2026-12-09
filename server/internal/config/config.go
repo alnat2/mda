@@ -30,7 +30,7 @@ func Load() (Config, error) {
 		TZ:               envOrDefault("TZ", "UTC"),
 		SessionSecret:    os.Getenv("SESSION_SECRET"),
 		DataDir:          envOrDefault("DATA_DIR", "/data"),
-		DBPath:           envOrDefault("DB_PATH", "/data/mpod.sqlite"),
+		DBPath:           envOrDefault("DB_PATH", "/data/mda.sqlite"),
 		DownloadsDir:     envOrDefault("DOWNLOADS_DIR", "/data/downloads"),
 		AudiobooksDir:    envOrDefault("AUDIOBOOKS_DIR", "/share/audio/abooks/"),
 		DailyRefreshTime: envOrDefault("DAILY_REFRESH_TIME", "03:00"),

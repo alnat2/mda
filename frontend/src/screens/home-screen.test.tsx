@@ -150,7 +150,7 @@ vi.mock("./use-delayed-actions", () => ({
   }),
 }));
 
-vi.mock("@/components/mpod", () => ({
+vi.mock("@/components/mda", () => ({
   AppShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Player: ({
     title,

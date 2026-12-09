@@ -109,7 +109,7 @@ for (const width of [1280, 390]) {
     })).toEqual({ loads: 1, playing: true, advancing: true, rate: 1.3 });
     expect(requestsAfterCompletion).toBe(0);
     expect(diagnosticRequests).toEqual([]);
-    expect(await page.evaluate(() => localStorage.getItem("mpod:temporary-playback-diagnostics"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("mda:temporary-playback-diagnostics"))).toBeNull();
 
     await page.screenshot({ path: test.info().outputPath(`preloaded-transition-${width}.png`) });
     // Media Session Pause must target the promoted element.

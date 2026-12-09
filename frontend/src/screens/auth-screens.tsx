@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { AuthCard, AuthShell } from "@/components/mpod";
+import { AuthCard, AuthShell } from "@/components/mda";
 import { ApiError, api } from "@/lib/api";
 
 type AuthScreenProps = {

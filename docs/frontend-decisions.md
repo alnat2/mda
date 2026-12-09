@@ -1,6 +1,6 @@
 # Frontend Decisions
 
-This document captures approved frontend decisions for mpod so the frontend implementation chat can use them without rediscovering context from status notes.
+This document captures approved frontend decisions for mda so the frontend implementation chat can use them without rediscovering context from status notes.
 
 If this document conflicts with higher-priority product docs, follow:
 1. [docs/product-decisions.md](product-decisions.md)
@@ -47,12 +47,12 @@ Decision:
 Reasoning:
 - it aligns more directly with a `shadcn/ui` plus Tailwind-style implementation approach
 - it is practical for screen design and handoff without introducing unnecessary design-system overhead
-- it is the chosen design source for mpod screen work
+- it is the chosen design source for mda screen work
 - defaulting to Auto Layout should keep screens easier to maintain, adapt, and translate into responsive frontend implementation
 
 Rule:
-- do not use the Obra kit for mpod
-- in mpod design and implementation notes, refer to common UI primitives by their simple component names, such as `Button`, `Input`, `Card`, `Dialog`, `Tabs`, `Badge`, and `Switch`
+- do not use the Obra kit for mda
+- in mda design and implementation notes, refer to common UI primitives by their simple component names, such as `Button`, `Input`, `Card`, `Dialog`, `Tabs`, `Badge`, and `Switch`
 - descriptive annotation pills used to explain a design state, such as `first run`, `empty`, or `error`, should be placed outside the actual app screen/frame in Figma
 - annotation pills are not part of the product UI unless they represent a real user-facing status badge
 
@@ -121,7 +121,7 @@ Decision:
 - `shadcn/ui` MCP is not part of the initial project setup
 
 Reasoning:
-- mpod does not currently need multi-registry browsing or registry-driven component discovery
+- mda does not currently need multi-registry browsing or registry-driven component discovery
 - adding MCP early would increase setup complexity without clear MVP benefit
 
 Rule:
@@ -133,7 +133,7 @@ Decision:
 - prefer an undo pattern instead of blocking confirmation dialogs for destructive or high-impact UI actions
 
 Reasoning:
-- mpod is a task-first personal tool, so frequent confirmation dialogs would slow down common queue and library work
+- mda is a task-first personal tool, so frequent confirmation dialogs would slow down common queue and library work
 - undo keeps the interaction fast while still giving the user a short recovery path
 - this fits the product direction of fewer modal interruptions and more inline feedback
 
@@ -391,7 +391,7 @@ Decision:
 - treat the backend API as the source of truth
 - keep business rules on the backend
 - avoid building a large custom design system up front
-- use `shadcn/ui` as the component base, then keep mpod-specific UI pieces local and focused
+- use `shadcn/ui` as the component base, then keep mda-specific UI pieces local and focused
 - keep design decisions aligned with the chosen Sitsiilia Figma library
 - only Figma elements from sections marked `Ready for Development` should be included in the development process
 - before implementing a component, analyze the referenced Figma layout and confirm it is development-ready

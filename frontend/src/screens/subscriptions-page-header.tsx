@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { PageHeader } from "@/components/mpod";
+import { PageHeader } from "@/components/mda";
 import { Button } from "@/components/ui/button";
 
 export type SubscriptionsPageAction = {

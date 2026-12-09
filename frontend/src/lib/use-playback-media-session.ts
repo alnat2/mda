@@ -247,13 +247,13 @@ export function usePlaybackMediaSession({
           currentEpisode.type === "audiobook" ||
           Boolean(currentEpisode.audiobookId);
         const artist =
-          currentEpisode.author || currentEpisode.podcastTitle || "mpod";
+          currentEpisode.author || currentEpisode.podcastTitle || "mda";
         const album =
           currentEpisode.podcastTitle ||
           (isAudiobook ? "Audiobook" : "Podcast");
 
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: currentEpisode.title || "mpod",
+          title: currentEpisode.title || "mda",
           artist,
           album,
           artwork: createArtworkList(artworkUrl),

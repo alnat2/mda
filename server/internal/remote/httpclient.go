@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/cross/mpod/server/internal/config"
+	"github.com/cross/mda/server/internal/config"
 	"golang.org/x/net/proxy"
 )
 

@@ -145,9 +145,9 @@ func TestRequestHost(t *testing.T) {
 	t.Run("forwarded host single hop", func(t *testing.T) {
 		req := httptest.NewRequest("GET", "http://127.0.0.1:8080/", nil)
 		req.Host = "127.0.0.1:8080"
-		req.Header.Set("Forwarded", `proto=https;host="mpod.example.com"`)
-		if got := RequestHost(req); got != "mpod.example.com" {
-			t.Fatalf("expected mpod.example.com, got %q", got)
+		req.Header.Set("Forwarded", `proto=https;host="mda.example.com"`)
+		if got := RequestHost(req); got != "mda.example.com" {
+			t.Fatalf("expected mda.example.com, got %q", got)
 		}
 	})
 
@@ -173,9 +173,9 @@ func TestRequestHost(t *testing.T) {
 	t.Run("x-forwarded-host single hop", func(t *testing.T) {
 		req := httptest.NewRequest("GET", "http://127.0.0.1:8080/", nil)
 		req.Host = "127.0.0.1:8080"
-		req.Header.Set("X-Forwarded-Host", "mpod.example.com")
-		if got := RequestHost(req); got != "mpod.example.com" {
-			t.Fatalf("expected mpod.example.com, got %q", got)
+		req.Header.Set("X-Forwarded-Host", "mda.example.com")
+		if got := RequestHost(req); got != "mda.example.com" {
+			t.Fatalf("expected mda.example.com, got %q", got)
 		}
 	})
 

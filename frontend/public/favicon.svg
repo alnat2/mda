@@ -1,34 +1,41 @@
 <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_1643_17328)">
-<circle cx="40" cy="40" r="40" fill="#FBFBFB"/>
-<g filter="url(#filter0_d_1643_17328)">
-<path d="M16.5625 57.5811C12.8833 52.6841 10.7031 46.5965 10.7031 40C10.7031 23.8198 23.8198 10.7031 40 10.7031C56.1801 10.7031 69.2969 23.8198 69.2969 40C69.2969 46.5965 67.1166 52.6841 63.4375 57.5811" stroke-width="4.39453" stroke-linecap="round" stroke="#B0D1FF"/>
-<path d="M26.8978 51.7188C24.1144 48.6089 22.4219 44.5021 22.4219 40C22.4219 30.2919 30.2919 22.4219 40 22.4219C49.7081 22.4219 57.5781 30.2919 57.5781 40C57.5781 44.5021 55.8856 48.6089 53.1021 51.7188" stroke-width="4.39453" stroke-linecap="round" stroke="#B0D1FF"/>
-</g>
-<path d="M25.3333 63.6665C25.3333 61.6414 26.9749 59.9998 28.9999 59.9998H54.6666V37.9998C54.6666 34.5429 54.6666 32.8144 53.5926 31.7405C52.5187 30.6665 50.7902 30.6665 47.3333 30.6665H36.3333C31.1478 30.6665 28.5551 30.6665 26.9442 32.2774C25.3333 33.8883 25.3333 36.481 25.3333 41.6665V63.6665Z" fill="#1E529A"/>
-<path d="M54.6666 67.3332H28.9999C26.9749 67.3332 25.3333 65.6916 25.3333 63.6665M25.3333 63.6665C25.3333 61.6414 26.9749 59.9998 28.9999 59.9998H54.6666V37.9998C54.6666 34.5429 54.6666 32.8144 53.5926 31.7405C52.5187 30.6665 50.7902 30.6665 47.3333 30.6665H36.3333C31.1478 30.6665 28.5551 30.6665 26.9442 32.2774C25.3333 33.8883 25.3333 36.481 25.3333 41.6665V63.6665Z" stroke-width="3.20766" stroke-linecap="round" stroke-linejoin="round" stroke="#1E529A"/>
-<path d="M53.7501 60C53.7501 60 51.9167 61.3985 51.9167 63.6667C51.9167 65.9349 53.7501 67.3333 53.7501 67.3333" stroke-width="3.20766" stroke-linecap="round" stroke-linejoin="round" stroke="#1E529A"/>
-<path d="M37.2085 38.2363V51.7202" stroke-width="2.56613" stroke-linecap="round" stroke-linejoin="round" stroke="#F7FBFF"/>
-<path d="M34.3696 41.2329V48.7239" stroke-width="2.56613" stroke-linecap="round" stroke-linejoin="round" stroke="#F7FBFF"/>
-<path d="M40.0471 40.4839V49.4731" stroke-width="2.56613" stroke-linecap="round" stroke-linejoin="round" stroke="#F7FBFF"/>
-<path d="M42.8857 42.731V47.2256" stroke-width="2.56613" stroke-linecap="round" stroke-linejoin="round" stroke="#F7FBFF"/>
-<path d="M45.7246 41.2329V48.7239" stroke-width="2.56613" stroke-linecap="round" stroke-linejoin="round" stroke="#F7FBFF"/>
-<path d="M48.5632 44.229V45.7272" stroke-width="2.56613" stroke-linecap="round" stroke-linejoin="round" stroke="#F7FBFF"/>
-<path d="M31.531 44.229V45.7272" stroke-width="2.56613" stroke-linecap="round" stroke-linejoin="round" stroke="#F7FBFF"/>
-</g>
-<defs>
-<filter id="filter0_d_1643_17328" x="4.21875" y="4.53125" width="71.5625" height="71.5625" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="0.3125"/>
-<feGaussianBlur stdDeviation="0.3125"/>
-<feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0.157648 0 0 0 0 0.336836 0 0 0 0 0.586614 0 0 0 1 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1643_17328"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1643_17328" result="shape"/>
-</filter>
-<clipPath id="clip0_1643_17328">
-<rect width="80" height="80" fill="white"/>
-</clipPath>
-</defs>
+  <style>
+    .bg { fill: #09090B; }
+    .hp-band { stroke: #5EA500; }
+    .hp-cup { fill: #5EA500; stroke: #5EA500; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #F7FBFF; }
+      .hp-band { stroke: #1E529A; }
+      .hp-cup { fill: #1E529A; stroke: #1E529A; }
+    }
+  </style>
+  <g clip-path="url(#clip_mda_favicon)">
+    <circle class="bg" cx="40" cy="40" r="40" />
+    <path
+      class="hp-band"
+      d="M64.7739 55.3802C66.2278 50.8651 67.4096 44.6631 67.3655 40.3529C67.2128 25.442 55.0014 13.4781 40.0904 13.6308C25.1795 13.7835 13.2156 25.995 13.3683 40.9059C13.4124 45.2161 14.7211 51.3926 16.2671 55.877"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      class="hp-cup"
+      d="M31.5305 63.534L26.1636 48.6134C25.5938 47.2208 23.8116 46.5386 22.355 46.9033C17.8391 48.4604 15.435 53.4008 16.9852 57.9383L18.3399 61.9035C19.8901 66.4407 24.8076 68.8567 29.3234 67.2996C30.7002 66.6966 31.9294 64.9862 31.5305 63.534Z"
+      stroke-width="6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      class="hp-cup"
+      d="M49.6705 63.3482L54.7306 48.3208C55.2719 46.9169 57.0397 46.1983 58.5036 46.5331C63.0503 47.9974 65.5551 52.8875 64.0982 57.4558L62.8251 61.4479C61.3682 66.0159 56.501 68.5321 51.9542 67.0678C50.5653 66.4931 49.3015 64.8083 49.6705 63.3482Z"
+      stroke-width="6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+  <defs>
+    <clipPath id="clip_mda_favicon">
+      <rect width="80" height="80" fill="white" />
+    </clipPath>
+  </defs>
 </svg>

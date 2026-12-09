@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/cross/mpod/server/internal/audiobooks"
-	"github.com/cross/mpod/server/internal/playlist"
+	"github.com/cross/mda/server/internal/audiobooks"
+	"github.com/cross/mda/server/internal/playlist"
 )
 
 func (r *Router) handleAudiobooksList(w nethttp.ResponseWriter, req *nethttp.Request) {

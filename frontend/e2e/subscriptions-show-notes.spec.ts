@@ -202,7 +202,7 @@ test("mobile subscriptions can scroll to the last shown episode", async ({
     .count();
   expect(mountedEpisodeActions).toBeLessThan(20);
 
-  const scroller = page.locator(".mpod-scroll").first();
+  const scroller = page.locator(".mda-scroll").first();
   await expect(scroller).toBeVisible();
 
   await scroller.evaluate((element) => {

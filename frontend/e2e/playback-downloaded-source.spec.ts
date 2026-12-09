@@ -25,8 +25,8 @@ test("reloads a completed download at the current playback position", async ({
       constructor() {
         super();
         (
-          globalThis as typeof globalThis & { __mpodTestAudio?: FakeAudio }
-        ).__mpodTestAudio = this;
+          globalThis as typeof globalThis & { __mdaTestAudio?: FakeAudio }
+        ).__mdaTestAudio = this;
       }
 
       get src() {
@@ -177,8 +177,8 @@ test("reloads a completed download at the current playback position", async ({
 
   await page.evaluate(() => {
     const audio = (globalThis as typeof globalThis & {
-      __mpodTestAudio?: { readyState: number; dispatchEvent: (event: Event) => boolean };
-    }).__mpodTestAudio;
+      __mdaTestAudio?: { readyState: number; dispatchEvent: (event: Event) => boolean };
+    }).__mdaTestAudio;
     if (!audio) throw new Error("Expected test audio instance");
     audio.readyState = HTMLMediaElement.HAVE_METADATA;
     audio.dispatchEvent(new Event("loadedmetadata"));
@@ -191,7 +191,7 @@ test("reloads a completed download at the current playback position", async ({
   const beforeRelease = await page.evaluate(() => {
     const audio = (
       globalThis as typeof globalThis & {
-        __mpodTestAudio?: {
+        __mdaTestAudio?: {
           currentTime: number;
           loadCalls: number;
           pauseCalls: number;
@@ -199,7 +199,7 @@ test("reloads a completed download at the current playback position", async ({
           src: string;
         };
       }
-    ).__mpodTestAudio;
+    ).__mdaTestAudio;
     if (!audio) {
       throw new Error("Expected test audio instance");
     }
@@ -214,12 +214,12 @@ test("reloads a completed download at the current playback position", async ({
   });
   releaseDownloadedCheck();
   await expect.poll(() => page.evaluate(() =>
-    (globalThis as typeof globalThis & { __mpodTestAudio?: { loadCalls: number } }).__mpodTestAudio?.loadCalls
+    (globalThis as typeof globalThis & { __mdaTestAudio?: { loadCalls: number } }).__mdaTestAudio?.loadCalls
   )).toBe(beforeRelease.loadCalls + 1);
   await page.evaluate(() => {
     const audio = (globalThis as typeof globalThis & {
-      __mpodTestAudio?: { readyState: number; dispatchEvent: (event: Event) => boolean };
-    }).__mpodTestAudio;
+      __mdaTestAudio?: { readyState: number; dispatchEvent: (event: Event) => boolean };
+    }).__mdaTestAudio;
     if (!audio) throw new Error("Expected test audio instance");
     audio.readyState = HTMLMediaElement.HAVE_METADATA;
     audio.dispatchEvent(new Event("loadedmetadata"));
@@ -233,7 +233,7 @@ test("reloads a completed download at the current playback position", async ({
       page.evaluate(() => {
         const audio = (
           globalThis as typeof globalThis & {
-            __mpodTestAudio?: {
+            __mdaTestAudio?: {
               currentTime: number;
               loadCalls: number;
               pauseCalls: number;
@@ -241,7 +241,7 @@ test("reloads a completed download at the current playback position", async ({
               src: string;
             };
           }
-        ).__mpodTestAudio;
+        ).__mdaTestAudio;
         return audio
           ? {
               currentTime: audio.currentTime,

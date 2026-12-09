@@ -1,10 +1,10 @@
-# mpod - Architecture
+# mda - Architecture
 
-This document describes the proposed system architecture for mpod based on the current PRD and approved product decisions.
+This document describes the proposed system architecture for mda based on the current PRD and approved product decisions.
 
 ## Overview
 
-mpod is a single-user personal web application for podcast subscription management, episode downloading, playlist management, and synced playback across devices.
+mda is a single-user personal web application for podcast subscription management, episode downloading, playlist management, and synced playback across devices.
 
 The system is intentionally small:
 - React frontend
@@ -21,7 +21,7 @@ The architecture should optimize for:
 
 ## High-Level Structure
 
-mpod consists of three main layers:
+mda consists of three main layers:
 - frontend application
 - backend application
 - persistent storage
@@ -157,7 +157,7 @@ The filesystem is not the source of truth for metadata. The database is.
 One reasonable starting structure:
 
 ```text
-mpod/
+mda/
   frontend/
     src/
       app/
@@ -166,7 +166,7 @@ mpod/
       lib/
   server/
     cmd/
-      mpod/
+      mda/
     internal/
       app/
       http/
@@ -316,7 +316,7 @@ Responsible for:
 - keeping newly discovered tracks out of already configured playlist items until the user selects them
 - serving audiobook chapter audio with `Range` request support
 - applying the backend-owned audiobook speed preference, defaulting to `1.0x` (`Speed 1x`)
-- treating audiobook storage as strictly read-only (mpod never deletes audiobook files from disk)
+- treating audiobook storage as strictly read-only (mda never deletes audiobook files from disk)
 
 ## Data Model View
 

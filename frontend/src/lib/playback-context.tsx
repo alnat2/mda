@@ -14,7 +14,7 @@ import {
   defaultPodcastPlaybackSpeed,
   defaultAudiobookPlaybackSpeed,
   type PlaybackSpeedLabel,
-} from "@/components/mpod/playback";
+} from "@/components/mda/playback";
 import { api } from "./api";
 import { getPositiveDuration } from "./playback-audio";
 import {

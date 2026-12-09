@@ -1,8 +1,8 @@
-# mpod — Product Requirements Document (PRD)
+# mda — Product Requirements Document (PRD)
 
 ## 1. Product Overview
 
-mpod is a simple personal web application to manage podcasts and audiobooks: import RSS or OPML feeds, scan local audiobooks, download episodes, create playlists, and listen across devices with synced playback position.
+mda is a simple personal web application to manage podcasts and audiobooks: import RSS or OPML feeds, scan local audiobooks, download episodes, create playlists, and listen across devices with synced playback position.
 
 ---
 
@@ -84,7 +84,7 @@ Needs:
 - When the final selected chapter becomes listened, the book is removed from the playlist
 - Removing and later re-adding a book resets its chapter progress and listened state so playback starts over
 - Library rescans do not inject newly discovered tracks into an already configured playlist item
-- Audiobook files on disk are permanent library assets and are strictly read-only: mpod never deletes audiobook files from disk under any circumstance
+- Audiobook files on disk are permanent library assets and are strictly read-only: mda never deletes audiobook files from disk under any circumstance
 
 ---
 
