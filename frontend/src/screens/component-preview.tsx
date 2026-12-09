@@ -19,7 +19,7 @@ import {
   SettingItem,
   ShowNotes,
   TopNav,
-} from "@/components/mpod";
+} from "@/components/mda";
 import { SubscriptionsMobilePodcastCarousel } from "@/screens/subscriptions-mobile-podcast-carousel";
 import { SubscriptionsMobileEpisodeList } from "@/screens/subscriptions-mobile-episode-list";
 import { SubscriptionsPodcastCarousel } from "@/screens/subscriptions-podcast-carousel";
@@ -34,9 +34,9 @@ import type {
   CachedSubscriptionEpisode,
   CachedSubscriptionPodcast,
 } from "@/lib/subscriptions-cache";
-import { AudiobookPlaybackChaptersModal } from "@/components/mpod/audiobook-playback-chapters-modal";
-import { AudiobookChaptersModal } from "@/components/mpod/audiobook-chapters-modal";
-import { ModalScreen } from "@/components/mpod/modal-screen";
+import { AudiobookPlaybackChaptersModal } from "@/components/mda/audiobook-playback-chapters-modal";
+import { AudiobookChaptersModal } from "@/components/mda/audiobook-chapters-modal";
+import { ModalScreen } from "@/components/mda/modal-screen";
 import { Button } from "@/components/ui/button";
 import {
   Breadcrumb,
@@ -396,7 +396,7 @@ export function ComponentPreview() {
                 },
               ]}
             />
-            <div className="mpod-scroll -mx-1.5 flex h-full min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-1.5 pt-2 pb-5 md:pb-6">
+            <div className="mda-scroll -mx-1.5 flex h-full min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-1.5 pt-2 pb-5 md:pb-6">
               <Breadcrumb className="no-scrollbar flex h-[50px] w-full shrink-0 items-center overflow-x-auto py-0">
                 <BreadcrumbList className="flex w-max flex-nowrap items-center gap-1.5 sm:gap-2">
                   <BreadcrumbItem className="shrink-0">
@@ -433,7 +433,7 @@ export function ComponentPreview() {
               layout="desktop"
               title="Now playing"
             />
-            <div className="mpod-scroll flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-0 pt-4 pb-5 md:py-6">
+            <div className="mda-scroll flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-0 pt-4 pb-5 md:py-6">
               <Player
                 mode="episode"
                 title="Why store loyalty cards became a UX minefield"
@@ -452,7 +452,7 @@ export function ComponentPreview() {
               <PlaylistQueue
                 summary="3 episodes · 2:13:00"
                 className="min-h-0 w-full flex-1 md:max-w-[1040px]"
-                bodyClassName="mpod-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
+                bodyClassName="mda-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
               >
                 <EpisodeRow
                   showDragHandle
@@ -566,7 +566,7 @@ export function ComponentPreview() {
               title="Now playing"
             />
           </div>
-          <div className="mpod-scroll flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto pt-4 pb-5">
+          <div className="mda-scroll flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto pt-4 pb-5">
             <Player
               className="shrink-0"
               mode="episode"
@@ -586,7 +586,7 @@ export function ComponentPreview() {
             <PlaylistQueue
               summary="3 episodes · 2:13:00"
               className="min-h-0 w-full flex-1"
-              bodyClassName="mpod-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
+              bodyClassName="mda-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
             >
               <EpisodeRow
                 layout="mobile"
@@ -711,7 +711,7 @@ export function ComponentPreview() {
               actions={[]}
             />
           </div>
-          <div className="mpod-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4 pb-4">
+          <div className="mda-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4 pb-4">
             <div className="flex w-full flex-col gap-4">
               <Card className="w-full gap-0 rounded-2xl border border-border bg-card p-4 shadow-xs">
                 <div className="flex w-full items-start gap-4">
@@ -908,7 +908,7 @@ export function ComponentPreview() {
     <main className="flex min-h-screen flex-col gap-8 overflow-auto bg-background p-8 text-foreground">
       <header className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl leading-9 font-semibold">mpod component preview</h1>
+          <h1 className="text-3xl leading-9 font-semibold">mda component preview</h1>
           <button
             id="theme-toggle-btn"
             type="button"

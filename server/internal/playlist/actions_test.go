@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/cross/mpod/server/internal/downloads"
+	"github.com/cross/mda/server/internal/downloads"
 )
 
 func TestRemoveDeletesDownloadThenPlaylistItem(t *testing.T) {

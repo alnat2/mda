@@ -1,0 +1,33 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g clip-path="url(#clip_mda_favicon_light)">
+    <circle cx="40" cy="40" r="40" fill="#09090B" />
+    <path
+      d="M64.7739 55.3802C66.2278 50.8651 67.4096 44.6631 67.3655 40.3529C67.2128 25.442 55.0014 13.4781 40.0904 13.6308C25.1795 13.7835 13.2156 25.995 13.3683 40.9059C13.4124 45.2161 14.7211 51.3926 16.2671 55.877"
+      stroke="#5EA500"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M31.5305 63.534L26.1636 48.6134C25.5938 47.2208 23.8116 46.5386 22.355 46.9033C17.8391 48.4604 15.435 53.4008 16.9852 57.9383L18.3399 61.9035C19.8901 66.4407 24.8076 68.8567 29.3234 67.2996C30.7002 66.6966 31.9294 64.9862 31.5305 63.534Z"
+      fill="#5EA500"
+      stroke="#5EA500"
+      stroke-width="6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M49.6705 63.3482L54.7306 48.3208C55.2719 46.9169 57.0397 46.1983 58.5036 46.5331C63.0503 47.9974 65.5551 52.8875 64.0982 57.4558L62.8251 61.4479C61.3682 66.0159 56.501 68.5321 51.9542 67.0678C50.5653 66.4931 49.3015 64.8083 49.6705 63.3482Z"
+      fill="#5EA500"
+      stroke="#5EA500"
+      stroke-width="6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+  <defs>
+    <clipPath id="clip_mda_favicon_light">
+      <rect width="80" height="80" fill="white" />
+    </clipPath>
+  </defs>
+</svg>

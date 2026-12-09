@@ -1,16 +1,16 @@
-# mpod frontend
+# mda frontend
 
 ## Источники
 
 - Frontend decisions: `../docs/frontend-decisions.md`.
 - Согласованные продуктовые контракты: `../docs/product-decisions.md`.
 - Для реализации из Figma прочитай `../skills/frontend-implementation/SKILL.md`.
-- Для Figma sync прочитай `../skills/mpod-frontend-figma-sync/SKILL.md`, если задача соответствует его назначению.
+- Для Figma sync прочитай `../skills/mda-frontend-figma-sync/SKILL.md`, если задача соответствует его назначению.
 - Пути здесь заданы относительно директории этого AGENTS.md. Не считай frontend источником backend бизнес-правил.
 
 ## Figma
 
-- Для mpod library component work прочитай `/Users/cross/.codex/skills/mpod-figma-library-components/SKILL.md`. Если навык недоступен, сообщи проблему; не подменяй его отсутствующим `skills/figma-library-components/SKILL.md`.
+- Для mda library component work прочитай `/Users/cross/.codex/skills/mpod-figma-library-components/SKILL.md`. Если навык недоступен, сообщи проблему; не подменяй его отсутствующим `skills/figma-library-components/SKILL.md`.
 
 - Для исследования исходного дизайна используй live official Figma MCP. Не подменяй его cached JSON, старыми screenshot или памятью без явного разрешения пользователя.
 - Реализуй только элементы из секций `Ready for Development`; перед реализацией проверь статус источника.

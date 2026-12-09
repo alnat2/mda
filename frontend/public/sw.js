@@ -1,4 +1,4 @@
-// Self-unregistering cleanup Service Worker to tear down legacy mpod PWA registrations and caches.
+// Self-unregistering cleanup Service Worker to tear down legacy mda PWA registrations and caches.
 const LEGACY_API_CACHE_NAMES = [
   "api-session-cache",
   "api-playback-cache",
@@ -7,7 +7,7 @@ const LEGACY_API_CACHE_NAMES = [
 
 let skipWaitingRequested = false;
 
-function isMpodCacheName(name) {
+function isMdaCacheName(name) {
   if (LEGACY_API_CACHE_NAMES.includes(name)) {
     return true;
   }
@@ -35,7 +35,7 @@ self.addEventListener("activate", (event) => {
           const keys = await self.caches.keys();
           await Promise.all(
             keys.map((key) =>
-              isMpodCacheName(key)
+              isMdaCacheName(key)
                 ? self.caches.delete(key)
                 : Promise.resolve(false)
             )

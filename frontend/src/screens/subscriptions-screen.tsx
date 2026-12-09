@@ -13,8 +13,8 @@ import {
   ModalScreen,
   PodcastCard,
   ShowNotes,
-} from "@/components/mpod";
-import { PullToRefresh } from "@/components/mpod/pull-to-refresh";
+} from "@/components/mda";
+import { PullToRefresh } from "@/components/mda/pull-to-refresh";
 import { api } from "@/lib/api";
 import { usePlaybackDispatch } from "@/lib/playback-context";
 import {

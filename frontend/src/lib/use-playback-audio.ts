@@ -8,7 +8,7 @@ import {
   type SetStateAction,
 } from "react";
 
-import type { PlaybackSpeedLabel } from "@/components/mpod/playback";
+import type { PlaybackSpeedLabel } from "@/components/mda/playback";
 import {
   api,
   type ActivePlaybackState,

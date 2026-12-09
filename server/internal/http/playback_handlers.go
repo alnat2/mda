@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/cross/mpod/server/internal/playback"
-	"github.com/cross/mpod/server/internal/playlist"
+	"github.com/cross/mda/server/internal/playback"
+	"github.com/cross/mda/server/internal/playlist"
 )
 
 func (r *Router) handlePlaybackGet(w nethttp.ResponseWriter, req *nethttp.Request) {

@@ -9,15 +9,15 @@ import { FakeAudio } from "@/test/fake-audio";
 import { HomeScreen } from "./home-screen";
 
 vi.unmock("@/lib/playback-context");
-vi.unmock("@/components/mpod");
+vi.unmock("@/components/mda");
 
 let episodeRowRenderCount = 0;
 let playlistQueueRenderCount = 0;
 let playerRenderCount = 0;
 let homeScreenRenderCount = 0;
 
-vi.mock("@/components/mpod/episode-row", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/components/mpod/episode-row")>();
+vi.mock("@/components/mda/episode-row", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/mda/episode-row")>();
   const ActualEpisodeRow = actual.EpisodeRow;
   return {
     ...actual,
@@ -28,8 +28,8 @@ vi.mock("@/components/mpod/episode-row", async (importOriginal) => {
   };
 });
 
-vi.mock("@/components/mpod/playlist-queue", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/components/mpod/playlist-queue")>();
+vi.mock("@/components/mda/playlist-queue", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/mda/playlist-queue")>();
   const ActualPlaylistQueue = actual.PlaylistQueue;
   return {
     ...actual,
@@ -40,8 +40,8 @@ vi.mock("@/components/mpod/playlist-queue", async (importOriginal) => {
   };
 });
 
-vi.mock("@/components/mpod/player", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/components/mpod/player")>();
+vi.mock("@/components/mda/player", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/mda/player")>();
   const ActualPlayer = actual.Player;
   return {
     ...actual,
@@ -63,7 +63,7 @@ vi.mock("./home-screen", async (importOriginal) => {
   };
 });
 
-vi.mock("@/components/mpod/modal-screen", () => ({
+vi.mock("@/components/mda/modal-screen", () => ({
   ModalScreen: ({ children, title }: { children: ReactNode; title: string }) => (
     <div data-testid="modal-screen" aria-label={title}>
       {children}

@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/cross/mpod/server/internal/downloads"
+	"github.com/cross/mda/server/internal/downloads"
 )
 
 type Actions struct {

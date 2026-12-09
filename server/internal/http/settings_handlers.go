@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cross/mpod/server/internal/settings"
+	"github.com/cross/mda/server/internal/settings"
 )
 
 var (

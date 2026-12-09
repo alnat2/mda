@@ -8,7 +8,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/cross/mpod/server/internal/downloads"
+	"github.com/cross/mda/server/internal/downloads"
 )
 
 const (

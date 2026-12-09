@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/cross/mpod/server/internal/media"
+	"github.com/cross/mda/server/internal/media"
 )
 
 var (
@@ -46,7 +46,7 @@ type EpisodeDownload struct {
 
 const (
 	downloadTimeout   = 10 * time.Minute
-	downloadUserAgent = "mpod/1.0 (+self-hosted podcast client)"
+	downloadUserAgent = "mda/1.0 (+self-hosted podcast client)"
 	downloadAccept    = "audio/*, application/octet-stream;q=0.9, */*;q=0.1"
 )
 

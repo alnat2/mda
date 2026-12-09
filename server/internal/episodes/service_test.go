@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cross/mpod/server/internal/storage"
+	"github.com/cross/mda/server/internal/storage"
 )
 
 func TestListByPodcastOrdersByPublishedAtDescAndMarksDownloaded(t *testing.T) {

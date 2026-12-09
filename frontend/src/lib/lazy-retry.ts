@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from "react";
 
-export const CHUNK_RELOAD_STORAGE_KEY = "mpod_last_chunk_reload";
+export const CHUNK_RELOAD_STORAGE_KEY = "mda_last_chunk_reload";
 export const CHUNK_RELOAD_COOLDOWN_MS = 15000;
 export const CHUNK_RELOAD_FALLBACK_TIMEOUT_MS = 8000;
 

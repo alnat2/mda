@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/cross/mpod/server/internal/audiobooks"
-	"github.com/cross/mpod/server/internal/config"
+	"github.com/cross/mda/server/internal/audiobooks"
+	"github.com/cross/mda/server/internal/config"
 )
 
 func TestAudiobookAPI(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/cross/mpod/server/internal/storage"
+	"github.com/cross/mda/server/internal/storage"
 )
 
 func TestDownloadReturnsExistingFileWithoutHTTPFetch(t *testing.T) {

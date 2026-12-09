@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider, useTheme } from "next-themes";
 import { Outlet, Navigate, Route, Routes } from "react-router-dom";
 import { BrowserRouter, useLocation } from "react-router-dom";
 
@@ -17,7 +17,7 @@ import {
   AppShellContext,
   AuthShell,
   getActiveNavItem,
-} from "@/components/mpod";
+} from "@/components/mda";
 import { AddPodcastModal, type AddPodcastModalMode } from "@/screens/add-podcast-modal";
 import { ScreenErrorBoundary } from "@/components/screen-error-boundary";
 import {
@@ -74,7 +74,7 @@ const AudiobooksScreen = lazyWithRetry(async () => {
 
 function LoadingScreen() {
   return (
-    <AuthShell headline="Loading mpod">
+    <AuthShell headline="Loading mda">
       <div
         className="text-sm leading-5 text-muted-foreground"
         role="status"
@@ -89,9 +89,9 @@ function LoadingScreen() {
 
 function SessionErrorScreen({ onRetry }: { onRetry: () => void }) {
   return (
-    <AuthShell headline="mpod is not reachable">
+    <AuthShell headline="mda is not reachable">
       <div role="alert" aria-atomic="true">
-        <span className="sr-only">mpod is not reachable.</span>
+        <span className="sr-only">mda is not reachable.</span>
         <button
           className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
           type="button"
@@ -546,9 +546,42 @@ function AppRoutes() {
   return <Suspense fallback={<LoadingScreen />}>{content}</Suspense>;
 }
 
+function ThemeFaviconSync() {
+  const { resolvedTheme } = useTheme();
+
+  useEffect(() => {
+    if (
+      typeof document === "undefined" ||
+      (resolvedTheme !== "light" && resolvedTheme !== "dark")
+    ) {
+      return;
+    }
+
+    const faviconHref =
+      resolvedTheme === "dark" ? "/favicon-dark.svg" : "/favicon-light.svg";
+    const faviconLink =
+      document.querySelector<HTMLLinkElement>("link#app-favicon");
+    if (faviconLink && faviconLink.getAttribute("href") !== faviconHref) {
+      faviconLink.setAttribute("href", faviconHref);
+    }
+
+    const themeColor = resolvedTheme === "dark" ? "#1c1f24" : "#ffffff";
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => {
+        if (meta.getAttribute("content") !== themeColor) {
+          meta.setAttribute("content", themeColor);
+        }
+      });
+  }, [resolvedTheme]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ThemeFaviconSync />
       <TooltipProvider>
         <BrowserRouter>
           <AppRoutes />

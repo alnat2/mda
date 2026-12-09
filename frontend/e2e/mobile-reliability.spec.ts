@@ -241,7 +241,7 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
     await context.close();
   });
 
-  test("cleans up only mpod legacy caches and SW while preserving other origin apps", async ({
+  test("cleans up only mda legacy caches and SW while preserving other origin apps", async ({
     browser,
   }) => {
     const context = await browser.newContext({
@@ -284,10 +284,10 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
       });
       await navigator.serviceWorker.register("/sw.js", { scope: "/" });
       if ("caches" in window) {
-        const mpodWorkbox = await window.caches.open(
+        const mdaWorkbox = await window.caches.open(
           `workbox-precache-v2-${origin}/`
         );
-        await mpodWorkbox.put(new Request("/legacy.js"), new Response("old"));
+        await mdaWorkbox.put(new Request("/legacy.js"), new Response("old"));
         const apiCache = await window.caches.open("api-session-cache");
         await apiCache.put(
           new Request("/api/auth/session"),
@@ -337,7 +337,7 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
     });
-    const mpodPage = await context.newPage();
+    const mdaPage = await context.newPage();
     const otherPage = await context.newPage();
 
     let serveLegacySw = true;
@@ -429,9 +429,9 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
       otherPageNavigations += 1;
     });
 
-    // Open legacy mpod PWA shell and register legacy SW + seed mpod caches.
-    await mpodPage.goto("/legacy-pwa-shell");
-    await mpodPage.evaluate(async () => {
+    // Open legacy mda PWA shell and register legacy SW + seed mda caches.
+    await mdaPage.goto("/legacy-pwa-shell");
+    await mdaPage.evaluate(async () => {
       const origin = window.location.origin;
       const controllerReady = navigator.serviceWorker.controller
         ? Promise.resolve()
@@ -463,8 +463,8 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
       return Boolean(reg.active);
     });
 
-    // Start real <audio> playback on the mpod page.
-    await mpodPage.evaluate(async () => {
+    // Start real <audio> playback on the mda page.
+    await mdaPage.evaluate(async () => {
       // Build a minimal 1-second 8kHz mono PCM WAV in memory so audio genuinely plays.
       const sampleRate = 8000;
       const numSamples = sampleRate;
@@ -501,15 +501,15 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
 
     // Switch /sw.js to the real cleanup script and trigger an update check while playing.
     serveLegacySw = false;
-    let mpodNavigatedCount = 0;
-    mpodPage.on("framenavigated", () => {
-      mpodNavigatedCount += 1;
+    let mdaNavigatedCount = 0;
+    mdaPage.on("framenavigated", () => {
+      mdaNavigatedCount += 1;
     });
 
-    const waitingPresent = await mpodPage.evaluate(async () => {
+    const waitingPresent = await mdaPage.evaluate(async () => {
       const reg = await navigator.serviceWorker.getRegistration("/");
       if (!reg) {
-        throw new Error("Expected legacy mpod SW registration");
+        throw new Error("Expected legacy mda SW registration");
       }
       await reg.update();
       // Wait until the new cleanup worker reaches "installed" (waiting) state.
@@ -526,8 +526,8 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
     expect(waitingPresent).toBe(true);
 
     // Confirm audio keeps playing uninterrupted and neither page reloaded while waiting.
-    await mpodPage.waitForTimeout(250);
-    const audioWhileWaiting = await mpodPage.evaluate(() => {
+    await mdaPage.waitForTimeout(250);
+    const audioWhileWaiting = await mdaPage.evaluate(() => {
       const audio = (
         window as unknown as { __testAudio: HTMLAudioElement }
       ).__testAudio;
@@ -538,17 +538,17 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
     });
     expect(audioWhileWaiting.paused).toBe(false);
     expect(audioWhileWaiting.currentTime).toBeGreaterThan(0);
-    expect(mpodNavigatedCount).toBe(0);
+    expect(mdaNavigatedCount).toBe(0);
     expect(otherPageNavigations).toBe(0);
 
     // Now pause audio and post SKIP_WAITING (as legacy pwa-update did on pause).
-    const mpodNavigated = mpodPage.waitForEvent("framenavigated", {
+    const mdaNavigated = mdaPage.waitForEvent("framenavigated", {
       predicate: (frame) =>
-        frame === mpodPage.mainFrame() &&
+        frame === mdaPage.mainFrame() &&
         frame.url().endsWith("/legacy-pwa-shell"),
     });
 
-    await mpodPage.evaluate(async () => {
+    await mdaPage.evaluate(async () => {
       const audio = (
         window as unknown as { __testAudio: HTMLAudioElement }
       ).__testAudio;
@@ -560,12 +560,12 @@ test.describe("Mobile reliability and pull-to-refresh", () => {
       reg.waiting.postMessage({ type: "SKIP_WAITING" });
     });
 
-    await mpodNavigated;
+    await mdaNavigated;
 
-    // Verify mpod SW + caches are gone, while /other-app/ SW + cache + tab remain intact.
+    // Verify mda SW + caches are gone, while /other-app/ SW + cache + tab remain intact.
     await expect
       .poll(async () => {
-        return mpodPage.evaluate(async () => {
+        return mdaPage.evaluate(async () => {
           const origin = window.location.origin;
           const regs = await navigator.serviceWorker.getRegistrations();
           const cacheKeys =

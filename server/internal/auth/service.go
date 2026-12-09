@@ -13,7 +13,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-const SessionCookieName = "mpod_session"
+const SessionCookieName = "mda_session"
 
 var (
 	ErrSetupDisabled       = errors.New("registration is disabled after initial setup")

@@ -3,26 +3,26 @@ import { once } from "node:events";
 import { execFileSync } from "node:child_process";
 import { remote } from "webdriverio";
 
-const BASE_URL = process.env.MPOD_IOS_URL ?? "http://127.0.0.1:5050";
-const DEVICE_NAME = process.env.MPOD_IOS_DEVICE ?? "iPhone 16";
-const APPIUM_PORT = Number(process.env.MPOD_APPIUM_PORT ?? "4723");
-const APPIUM_LOG_LEVEL = process.env.MPOD_APPIUM_LOG_LEVEL ?? "warn";
+const BASE_URL = process.env.MDA_IOS_URL ?? "http://127.0.0.1:5050";
+const DEVICE_NAME = process.env.MDA_IOS_DEVICE ?? "iPhone 16";
+const APPIUM_PORT = Number(process.env.MDA_APPIUM_PORT ?? "4723");
+const APPIUM_LOG_LEVEL = process.env.MDA_APPIUM_LOG_LEVEL ?? "warn";
 const APPIUM_START_TIMEOUT_MS = 45_000;
-const TEST_USERNAME = process.env.MPOD_IOS_USERNAME ?? "mobile-qa";
-const TEST_PASSWORD = process.env.MPOD_IOS_PASSWORD ?? "password123";
+const TEST_USERNAME = process.env.MDA_IOS_USERNAME ?? "mobile-qa";
+const TEST_PASSWORD = process.env.MDA_IOS_PASSWORD ?? "password123";
 const CACHE_BUSTER = Date.now();
 
 function appUrl(path) {
   const separator = path.includes("?") ? "&" : "?";
-  return `${BASE_URL}${path}${separator}mpodIosSmoke=${CACHE_BUSTER}`;
+  return `${BASE_URL}${path}${separator}mdaIosSmoke=${CACHE_BUSTER}`;
 }
 
 function getBootedSimulator() {
-  if (process.env.MPOD_IOS_UDID && process.env.MPOD_IOS_PLATFORM_VERSION) {
+  if (process.env.MDA_IOS_UDID && process.env.MDA_IOS_PLATFORM_VERSION) {
     return {
       deviceName: DEVICE_NAME,
-      platformVersion: process.env.MPOD_IOS_PLATFORM_VERSION,
-      udid: process.env.MPOD_IOS_UDID,
+      platformVersion: process.env.MDA_IOS_PLATFORM_VERSION,
+      udid: process.env.MDA_IOS_UDID,
     };
   }
 
@@ -196,7 +196,7 @@ async function assertVerticalSwipeScrolls(driver, route) {
         element.scrollHeight > element.clientHeight + 20
       );
     };
-    const preferred = Array.from(document.querySelectorAll(".mpod-scroll"));
+    const preferred = Array.from(document.querySelectorAll(".mda-scroll"));
     const fallback = Array.from(document.querySelectorAll("main *"));
     const scrollers = [...preferred, ...fallback].filter(isScrollable);
     const scroller = scrollers[0] ?? document.scrollingElement;
@@ -256,7 +256,7 @@ async function assertVerticalSwipeScrolls(driver, route) {
         element.scrollHeight > element.clientHeight + 20
       );
     };
-    const preferred = Array.from(document.querySelectorAll(".mpod-scroll"));
+    const preferred = Array.from(document.querySelectorAll(".mda-scroll"));
     const fallback = Array.from(document.querySelectorAll("main *"));
     const scrollers = [...preferred, ...fallback].filter(isScrollable);
     const scroller = scrollers[0] ?? document.scrollingElement;

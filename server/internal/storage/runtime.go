@@ -15,7 +15,7 @@ func EnsureWritableDirectory(path string) error {
 		return fmt.Errorf("create storage directory %q: %w", path, err)
 	}
 
-	probe, err := os.CreateTemp(path, ".mpod-write-check-*")
+	probe, err := os.CreateTemp(path, ".mda-write-check-*")
 	if err != nil {
 		return fmt.Errorf("write to storage directory %q: %w", path, err)
 	}

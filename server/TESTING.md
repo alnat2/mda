@@ -1,6 +1,6 @@
 # Server Testing
 
-The Go backend uses standard Go modules from [go.mod](/Users/cross/Documents/mpod/server/go.mod:1) and [go.sum](/Users/cross/Documents/mpod/server/go.sum:1). Tests do not rely on a committed `vendor/` tree.
+The Go backend uses standard Go modules from [go.mod](/Users/cross/Documents/mda/server/go.mod:1) and [go.sum](/Users/cross/Documents/mda/server/go.sum:1). Tests do not rely on a committed `vendor/` tree.
 
 ## Run tests
 
@@ -13,7 +13,7 @@ If you are running in a restricted environment that blocks Go's default build ca
 
 ```bash
 cd server
-GOCACHE=/tmp/mpod-go-build-cache go test ./...
+GOCACHE=/tmp/mda-go-build-cache go test ./...
 ```
 
 ## Refresh module dependencies

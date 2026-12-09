@@ -1,4 +1,4 @@
-# mpod Chat Map
+# mda Chat Map
 
 This document suggests how to split project work across chats without losing source-of-truth decisions.
 
@@ -37,12 +37,12 @@ Do not use this chat for:
 - isolated implementation-only fixes
 
 Read first:
-- [README.md](/Users/cross/Documents/mpod/README.md)
-- [AGENTS.md](/Users/cross/Documents/mpod/AGENTS.md)
-- [docs/product-decisions.md](/Users/cross/Documents/mpod/docs/product-decisions.md)
-- [docs/architecture.md](/Users/cross/Documents/mpod/docs/architecture.md)
-- [docs/current-status.md](/Users/cross/Documents/mpod/docs/current-status.md)
-- [docs/chat-template.md](/Users/cross/Documents/mpod/docs/chat-template.md)
+- [README.md](/Users/cross/Documents/mda/README.md)
+- [AGENTS.md](/Users/cross/Documents/mda/AGENTS.md)
+- [docs/product-decisions.md](/Users/cross/Documents/mda/docs/product-decisions.md)
+- [docs/architecture.md](/Users/cross/Documents/mda/docs/architecture.md)
+- [docs/current-status.md](/Users/cross/Documents/mda/docs/current-status.md)
+- [docs/chat-template.md](/Users/cross/Documents/mda/docs/chat-template.md)
 
 Expected outputs:
 - frontend stack recommendation
@@ -73,12 +73,12 @@ Do not use this chat for:
 - independent QA signoff
 
 Read first:
-- [README.md](/Users/cross/Documents/mpod/README.md)
-- [AGENTS.md](/Users/cross/Documents/mpod/AGENTS.md)
-- [docs/product-decisions.md](/Users/cross/Documents/mpod/docs/product-decisions.md)
-- [docs/architecture.md](/Users/cross/Documents/mpod/docs/architecture.md)
-- [docs/current-status.md](/Users/cross/Documents/mpod/docs/current-status.md)
-- [docs/chat-template.md](/Users/cross/Documents/mpod/docs/chat-template.md)
+- [README.md](/Users/cross/Documents/mda/README.md)
+- [AGENTS.md](/Users/cross/Documents/mda/AGENTS.md)
+- [docs/product-decisions.md](/Users/cross/Documents/mda/docs/product-decisions.md)
+- [docs/architecture.md](/Users/cross/Documents/mda/docs/architecture.md)
+- [docs/current-status.md](/Users/cross/Documents/mda/docs/current-status.md)
+- [docs/chat-template.md](/Users/cross/Documents/mda/docs/chat-template.md)
 - any approved frontend decision notes produced by the frontend-decisions-and-ux-ui chat
 
 Expected outputs:
@@ -109,12 +109,12 @@ Do not use this chat for:
 - reopening decisions that are already documented
 
 Read first:
-- [README.md](/Users/cross/Documents/mpod/README.md)
-- [AGENTS.md](/Users/cross/Documents/mpod/AGENTS.md)
-- [docs/product-decisions.md](/Users/cross/Documents/mpod/docs/product-decisions.md)
-- [docs/architecture.md](/Users/cross/Documents/mpod/docs/architecture.md)
-- [docs/current-status.md](/Users/cross/Documents/mpod/docs/current-status.md)
-- [docs/chat-template.md](/Users/cross/Documents/mpod/docs/chat-template.md)
+- [README.md](/Users/cross/Documents/mda/README.md)
+- [AGENTS.md](/Users/cross/Documents/mda/AGENTS.md)
+- [docs/product-decisions.md](/Users/cross/Documents/mda/docs/product-decisions.md)
+- [docs/architecture.md](/Users/cross/Documents/mda/docs/architecture.md)
+- [docs/current-status.md](/Users/cross/Documents/mda/docs/current-status.md)
+- [docs/chat-template.md](/Users/cross/Documents/mda/docs/chat-template.md)
 
 Expected outputs:
 - findings first
@@ -146,7 +146,7 @@ Avoid creating new chats for:
 
 ## Suggested Current Setup
 
-For the current state of mpod:
+For the current state of mda:
 
 - Use `frontend-decisions-and-ux-ui` for stack, scaffold direction, route map, and UX/UI choices.
 - Use `frontend-implementation` for the React app scaffold and screen implementation.

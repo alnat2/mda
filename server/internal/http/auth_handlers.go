@@ -3,7 +3,7 @@ package http
 import (
 	nethttp "net/http"
 
-	"github.com/cross/mpod/server/internal/auth"
+	"github.com/cross/mda/server/internal/auth"
 )
 
 func (r *Router) handleSession(w nethttp.ResponseWriter, req *nethttp.Request) {

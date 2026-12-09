@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cross/mpod/server/internal/downloads"
-	"github.com/cross/mpod/server/internal/episodes"
-	"github.com/cross/mpod/server/internal/playlist"
+	"github.com/cross/mda/server/internal/downloads"
+	"github.com/cross/mda/server/internal/episodes"
+	"github.com/cross/mda/server/internal/playlist"
 )
 
 func TestLateAudiobookProgressPreservesExplicitActiveSelection(t *testing.T) {

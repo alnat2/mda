@@ -20,17 +20,17 @@ RUN go mod download
 COPY server/ ./
 
 RUN CGO_ENABLED=1 GOOS=linux \
-    go build -buildmode=pie -o /out/mpod ./cmd/mpod
+    go build -buildmode=pie -o /out/mda ./cmd/mda
 
 # Final image
 FROM alpine:3.24.1
-RUN adduser -D -h /app mpod \
+RUN adduser -D -h /app mda \
     && mkdir -p /data /app \
-    && chown -R mpod:mpod /data /app
+    && chown -R mda:mda /data /app
 WORKDIR /app
 COPY --from=frontend-builder /src/frontend/dist ./frontend/dist
 COPY server/migrations ./migrations
-COPY --from=backend-builder /out/mpod /usr/local/bin/mpod
-USER mpod
+COPY --from=backend-builder /out/mda /usr/local/bin/mda
+USER mda
 EXPOSE 5050
-CMD ["mpod"]
+CMD ["mda"]

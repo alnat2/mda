@@ -1,18 +1,18 @@
 ---
 name: frontend-implementation
-description: Implement mpod React frontend components and screens from Ready for Development Figma sections using shadcn/ui, Hugeicons, project docs, and strict design-to-code verification. Use when creating or updating mpod frontend code from Figma, implementing mpod-specific components, composing screens, or translating approved Figma layouts into React.
+description: Implement mda React frontend components and screens from Ready for Development Figma sections using shadcn/ui, Hugeicons, project docs, and strict design-to-code verification. Use when creating or updating mda frontend code from Figma, implementing mda-specific components, composing screens, or translating approved Figma layouts into React.
 ---
 
-# mpod Frontend Implementation
+# mda Frontend Implementation
 
-Use this skill for mpod frontend code work that implements Figma-approved components or screens.
+Use this skill for mda frontend code work that implements Figma-approved components or screens.
 
 ## Read First
 
 Before implementing from Figma, read:
 
 - `../../AGENTS.md`
-- `../mpod-frontend-figma-sync/SKILL.md`
+- `../mda-frontend-figma-sync/SKILL.md`
 - `../../docs/frontend-decisions.md`
 - `../../docs/screens.md`
 - `../../docs/uf.md`
@@ -54,7 +54,7 @@ Before implementing from Figma, read:
 4. Inspect the existing frontend structure and installed shadcn components:
    - `frontend/components.json`
    - `frontend/src/components/ui/`
-   - existing mpod-specific components before creating new ones
+   - existing mda-specific components before creating new ones
 5. Implement with local shadcn primitives and Hugeicons:
    - import shadcn primitives from `@/components/ui/...`
    - import Hugeicons with `HugeiconsIcon` from `@hugeicons/react` and icon data from `@hugeicons/core-free-icons`
@@ -74,8 +74,8 @@ Before implementing from Figma, read:
 
 ## Implementation Rules
 
-- Compose mpod components on top of shadcn primitives; do not build a new design system.
-- Keep mpod-specific components outside `frontend/src/components/ui/`.
+- Compose mda components on top of shadcn primitives; do not build a new design system.
+- Keep mda-specific components outside `frontend/src/components/ui/`.
 - Use semantic Tailwind/shadcn tokens such as `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, and `text-primary-foreground`.
 - For error states, validation feedback, and error status indicators, use the semantic destructive font color (`text-destructive`); do not use neutral or muted text for errors.
 - Do not use raw hex colors for app UI unless a documented asset or external image requires it.
@@ -98,7 +98,7 @@ Before implementing from Figma, read:
 - shadcn style/base: `radix-nova`, `radix`
 - Icon library: `hugeicons`
 - Main Figma file: `3CmMv8wYlyNz9qDDdOd2Ka`
-- Current ready component section: `mpod components`, node `538:933`, with Figma status `Ready for dev`
+- Current ready component section: `mda components`, node `538:933`, with Figma status `Ready for dev`
 
 ## Component Names
 

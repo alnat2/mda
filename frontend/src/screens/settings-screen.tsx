@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useTheme } from "next-themes";
 import { useNavigate } from "react-router-dom";
 
-import { AppShell, PageHeader } from "@/components/mpod";
-import { PullToRefresh } from "@/components/mpod/pull-to-refresh";
+import { AppShell, PageHeader } from "@/components/mda";
+import { PullToRefresh } from "@/components/mda/pull-to-refresh";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -379,7 +379,7 @@ export function SettingsScreen({ onSessionChange }: SettingsScreenProps) {
             ) : null}
           </ScreenBannerStack>
           <PullToRefresh enabled={isMobile} onRefresh={refreshSettings}>
-          <div className="mpod-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4 pb-20 md:py-6">
+          <div className="mda-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4 pb-20 md:py-6">
             <div className="flex w-full flex-col gap-4">
               <div className="grid items-start gap-4 min-[1360px]:grid-cols-[1fr_680px] min-[1360px]:gap-6">
                 <div className="flex min-w-0 flex-col">

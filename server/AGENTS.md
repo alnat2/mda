@@ -1,4 +1,4 @@
-# mpod backend
+# mda backend
 
 ## Архитектура
 

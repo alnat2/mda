@@ -25,7 +25,7 @@ test("starts the topmost fallback after the last episode really ends", async ({
         super.addEventListener(...args);
         // The playback hook binds ended only on its active element, including after StrictMode setup.
         if (args[0] === "ended") {
-          (globalThis as typeof globalThis & { __mpodTestAudio?: FakeAudio }).__mpodTestAudio = this;
+          (globalThis as typeof globalThis & { __mdaTestAudio?: FakeAudio }).__mdaTestAudio = this;
         }
       }
 
@@ -187,17 +187,17 @@ test("starts the topmost fallback after the last episode really ends", async ({
         () =>
           (
             globalThis as typeof globalThis & {
-              __mpodTestAudio?: { src: string };
+              __mdaTestAudio?: { src: string };
             }
-          ).__mpodTestAudio?.src ?? ""
+          ).__mdaTestAudio?.src ?? ""
       )
     )
     .toContain("/api/episodes/2/audio");
 
   await page.evaluate(() => {
     const audio = (globalThis as typeof globalThis & {
-      __mpodTestAudio?: { readyState: number; dispatchEvent: (event: Event) => boolean };
-    }).__mpodTestAudio;
+      __mdaTestAudio?: { readyState: number; dispatchEvent: (event: Event) => boolean };
+    }).__mdaTestAudio;
     if (!audio) throw new Error("Expected test audio instance");
     audio.readyState = HTMLMediaElement.HAVE_METADATA;
     audio.dispatchEvent(new Event("loadedmetadata"));
@@ -209,14 +209,14 @@ test("starts the topmost fallback after the last episode really ends", async ({
   await page.evaluate(() => {
     const audio = (
       globalThis as typeof globalThis & {
-        __mpodTestAudio?: {
+        __mdaTestAudio?: {
           currentTime: number;
           paused: boolean;
           ended: boolean;
           dispatchEvent: (event: Event) => boolean;
         };
       }
-    ).__mpodTestAudio;
+    ).__mdaTestAudio;
     if (!audio) {
       throw new Error("Expected test audio instance");
     }
@@ -231,12 +231,12 @@ test("starts the topmost fallback after the last episode really ends", async ({
     episodeId: 2,
   });
   await expect.poll(() => page.evaluate(() =>
-    (globalThis as typeof globalThis & { __mpodTestAudio?: { src: string } }).__mpodTestAudio?.src
+    (globalThis as typeof globalThis & { __mdaTestAudio?: { src: string } }).__mdaTestAudio?.src
   )).toContain("/api/episodes/1/audio");
   await page.evaluate(() => {
     const audio = (globalThis as typeof globalThis & {
-      __mpodTestAudio?: { readyState: number; dispatchEvent: (event: Event) => boolean };
-    }).__mpodTestAudio;
+      __mdaTestAudio?: { readyState: number; dispatchEvent: (event: Event) => boolean };
+    }).__mdaTestAudio;
     if (!audio) throw new Error("Expected test audio instance");
     audio.readyState = HTMLMediaElement.HAVE_METADATA;
     audio.dispatchEvent(new Event("loadedmetadata"));
@@ -251,9 +251,9 @@ test("starts the topmost fallback after the last episode really ends", async ({
         () =>
           (
             globalThis as typeof globalThis & {
-              __mpodTestAudio?: { playCalls: number; src: string };
+              __mdaTestAudio?: { playCalls: number; src: string };
             }
-          ).__mpodTestAudio ?? { playCalls: 0, src: "" }
+          ).__mdaTestAudio ?? { playCalls: 0, src: "" }
       )
     )
     .toMatchObject({

@@ -2,17 +2,17 @@
 
 ## Current State
 
-mpod is a browser-based podcast and local-audiobook application. The Go backend and React frontend are connected, and audiobook library, playlist, and playback support are now part of the active product scope.
+mda is a browser-based podcast and local-audiobook application. The Go backend and React frontend are connected, and audiobook library, playlist, and playback support are now part of the active product scope.
 
 The starter documentation set is in place:
-- [README.md](/Users/cross/Documents/mpod/README.md)
-- [AGENTS.md](/Users/cross/Documents/mpod/AGENTS.md)
-- [prd.md](/Users/cross/Documents/mpod/prd.md)
-- [product-decisions.md](/Users/cross/Documents/mpod/docs/product-decisions.md)
-- [architecture.md](/Users/cross/Documents/mpod/docs/architecture.md)
-- [.env.example](/Users/cross/Documents/mpod/.env.example)
-- [docker-compose.yml](/Users/cross/Documents/mpod/docker-compose.yml)
-- [Dockerfile](/Users/cross/Documents/mpod/Dockerfile)
+- [README.md](/Users/cross/Documents/mda/README.md)
+- [AGENTS.md](/Users/cross/Documents/mda/AGENTS.md)
+- [prd.md](/Users/cross/Documents/mda/prd.md)
+- [product-decisions.md](/Users/cross/Documents/mda/docs/product-decisions.md)
+- [architecture.md](/Users/cross/Documents/mda/docs/architecture.md)
+- [.env.example](/Users/cross/Documents/mda/.env.example)
+- [docker-compose.yml](/Users/cross/Documents/mda/docker-compose.yml)
+- [Dockerfile](/Users/cross/Documents/mda/Dockerfile)
 
 ## Approved Decisions
 
@@ -36,12 +36,12 @@ The starter documentation set is in place:
 - A folder-backed book always occupies one playlist position, including when only selected chapters are included.
 - A book leaves the playlist when its final selected chapter becomes listened; a later add starts the book over.
 - Podcast and audiobook playback speeds are stored separately, defaulting to `Speed 1.3x` and `Speed 1x`.
-- Audiobook source files are never deleted or modified by mpod.
+- Audiobook source files are never deleted or modified by mda.
 
 ## Current Focus
 
 The podcast MVP baseline is in place. Current work is integrating and polishing the newer audiobook behavior across backend, frontend, API contracts, and UX documentation.
-Suggested project chat lanes for this phase are documented in [chat-map.md](/Users/cross/Documents/mpod/docs/chat-map.md).
+Suggested project chat lanes for this phase are documented in [chat-map.md](/Users/cross/Documents/mda/docs/chat-map.md).
 
 User flows and UX/UI decisions are still an active planning area and may continue in parallel with backend work.
 

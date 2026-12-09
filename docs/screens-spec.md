@@ -1,10 +1,10 @@
-# Спецификация экранов и UI-контрактов mpod
+# Спецификация экранов и UI-контрактов mda
 
-Документ фиксирует точную привязку экранов приложения mpod к эталонным фреймам и переменным Figma (файл `3CmMv8wYlyNz9qDDdOd2Ka`, коллекция `mpod dark mode`).
+Документ фиксирует точную привязку экранов приложения mda к эталонным фреймам и переменным Figma (файл `3CmMv8wYlyNz9qDDdOd2Ka`, коллекция `mda dark mode`).
 
 ---
 
-## 1. Цветовая палитра Dark Mode (`mpod dark mode`)
+## 1. Цветовая палитра Dark Mode (`mda dark mode`)
 
 | CSS Variable | Figma Token | Hex / Value | Применение |
 |---|---|---|---|
@@ -25,7 +25,7 @@
 
 ---
 
-## 2. Desktop Экраны (Section `mpod desktop` — `552:1808`, canvas 1440×900)
+## 2. Desktop Экраны (Section `mda desktop` — `552:1808`, canvas 1440×900)
 
 ### Общая геометрия Desktop
 - **Хедер (`TopNav`)**: контейнер шириной 1200px, центрированный внутри окна (на 1440px отступы по бокам по 80px).
@@ -103,7 +103,7 @@
 
 ---
 
-## 3. Mobile Экраны (Section `mpod mobile` — `700:4535`, viewport 360×800)
+## 3. Mobile Экраны (Section `mda mobile` — `700:4535`, viewport 360×800)
 
 | Экран / Компонент | Node ID эталона | Особенности |
 |---|---|---|

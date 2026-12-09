@@ -15,8 +15,8 @@ import {
   Player,
   PlaylistQueue,
   ShowNotes,
-} from "@/components/mpod";
-import { PullToRefresh } from "@/components/mpod/pull-to-refresh";
+} from "@/components/mda";
+import { PullToRefresh } from "@/components/mda/pull-to-refresh";
 import { api, type Audiobook, type AudiobookTrack } from "@/lib/api";
 import {
   usePlaybackDispatch,
@@ -29,7 +29,7 @@ import {
   queueItemKey,
   type QueueItemKey,
 } from "@/lib/playback-queue";
-import type { PlaybackSpeedLabel } from "@/components/mpod/playback";
+import type { PlaybackSpeedLabel } from "@/components/mda/playback";
 
 import { AddPodcastModal, type AddPodcastModalMode } from "./add-podcast-modal";
 import {
@@ -730,7 +730,7 @@ export function HomeScreen() {
           {loading ? (
             <CenterLoadingState className="mt-4" label="Loading playlist" />
           ) : currentEpisode ? (
-            <div className="mpod-scroll flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-0 pt-4 pb-5 md:py-6">
+            <div className="mda-scroll flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-0 pt-4 pb-5 md:py-6">
               <HomeScreenPlayer
                 currentEpisode={currentEpisode}
                 currentEpisodeDuration={currentEpisodeDuration}
@@ -742,7 +742,7 @@ export function HomeScreen() {
               <PlaylistQueue
                 summary={queueSummaryText}
                 className="min-h-0 w-full flex-1 md:max-w-[1040px]"
-                bodyClassName="mpod-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
+                bodyClassName="mda-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
                 bodyRef={queueScrollRef}
                 bodyOnScroll={onQueueScroll}
               >

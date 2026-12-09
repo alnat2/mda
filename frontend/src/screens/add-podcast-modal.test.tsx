@@ -7,9 +7,9 @@ import { ApiError, api } from "@/lib/api";
 
 import { AddPodcastModal } from "./add-podcast-modal";
 
-vi.mock("@/components/mpod", async () => {
-  const actual = await vi.importActual<typeof import("@/components/mpod")>(
-    "@/components/mpod"
+vi.mock("@/components/mda", async () => {
+  const actual = await vi.importActual<typeof import("@/components/mda")>(
+    "@/components/mda"
   );
 
   return {

@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/cross/mpod/server/internal/episodes"
-	"github.com/cross/mpod/server/internal/playlist"
+	"github.com/cross/mda/server/internal/episodes"
+	"github.com/cross/mda/server/internal/playlist"
 )
 
 var (

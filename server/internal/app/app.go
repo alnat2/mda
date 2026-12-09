@@ -11,12 +11,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/cross/mpod/server/internal/config"
-	httpapi "github.com/cross/mpod/server/internal/http"
-	"github.com/cross/mpod/server/internal/pathutil"
-	"github.com/cross/mpod/server/internal/scheduler"
-	"github.com/cross/mpod/server/internal/smartlistening"
-	"github.com/cross/mpod/server/internal/storage"
+	"github.com/cross/mda/server/internal/config"
+	httpapi "github.com/cross/mda/server/internal/http"
+	"github.com/cross/mda/server/internal/pathutil"
+	"github.com/cross/mda/server/internal/scheduler"
+	"github.com/cross/mda/server/internal/smartlistening"
+	"github.com/cross/mda/server/internal/storage"
 )
 
 const defaultShutdownTimeout = 10 * time.Second
@@ -117,7 +117,7 @@ func New(logger *log.Logger) (*App, error) {
 }
 
 func (a *App) Run(ctx context.Context) error {
-	a.logger.Printf("mpod backend listening on :%s", a.config.Port)
+	a.logger.Printf("mda backend listening on :%s", a.config.Port)
 
 	listener, err := a.listen("tcp", a.server.Addr)
 	if err != nil {

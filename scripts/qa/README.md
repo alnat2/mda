@@ -32,12 +32,12 @@ curl -s http://127.0.0.1:9222/json/list   # страницы, включая у�
 к устройству: зависший `adb`/`agent-device` иначе съедает 20–30 минут прогона.
 
 ```sh
-scripts/qa/adb-timeout 90 adb -s "$MPOD_ADB_SERIAL" shell dumpsys power
+scripts/qa/adb-timeout 90 adb -s "$MDA_ADB_SERIAL" shell dumpsys power
 ```
 
 ### `android-screen.sh <state|lock|wake|unlock|media-play-pause> [serial]`
 
-Экран и медиаклавиша. Serial берётся из аргумента, `$MPOD_ADB_SERIAL` или единственного
+Экран и медиаклавиша. Serial берётся из аргумента, `$MDA_ADB_SERIAL` или единственного
 подключённого устройства.
 
 ```sh

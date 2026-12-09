@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cross/mpod/server/internal/httputil"
+	"github.com/cross/mda/server/internal/httputil"
 )
 
 func SetSessionCookie(w http.ResponseWriter, sessionID, secret string, secure bool) {

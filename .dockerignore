@@ -48,7 +48,7 @@ server/vendor
 
 # Local dev/test artifacts (never ship into the image)
 server/.gocache
-server/mpod-bin
+server/mda-bin
 server/test.db
 server/local-test-data
 server/cookie.txt

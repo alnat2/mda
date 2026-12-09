@@ -1,4 +1,4 @@
-import type { PlaybackSpeedLabel } from "@/components/mpod/playback";
+import type { PlaybackSpeedLabel } from "@/components/mda/playback";
 
 type AudioSourceEpisode = {
   id: number;

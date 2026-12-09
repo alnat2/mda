@@ -12,7 +12,7 @@ import {
   defaultPlaybackSpeed,
   isPlaybackSpeedLabel,
   type PlaybackSpeedLabel,
-} from "@/components/mpod/playback";
+} from "@/components/mda/playback";
 import { api, type PlaybackState } from "./api";
 import {
   clampPosition,

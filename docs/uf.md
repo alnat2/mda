@@ -1,6 +1,6 @@
-# General User Flow for mpod
+# General User Flow for mda
 
-This document describes the recommended general user flow for the mpod frontend.
+This document describes the recommended general user flow for the mda frontend.
 It is intended to guide frontend structure and UX/UI decisions without redefining approved backend behavior.
 
 If this document conflicts with higher-priority project documents, follow:
@@ -12,7 +12,7 @@ If this document conflicts with higher-priority project documents, follow:
 
 ## Product Shape
 
-mpod is a single-user browser-based podcast and local-audiobook app.
+mda is a single-user browser-based podcast and local-audiobook app.
 For MVP, the UI should be compact and task-first.
 It should feel like a personal "library + queue + player," not a large platform.
 
@@ -64,7 +64,7 @@ Goal:
 - create the only user account and enter the app immediately
 
 User steps:
-1. User opens mpod for the first time.
+1. User opens mda for the first time.
 2. Frontend checks backend auth/setup state.
 3. If no user exists, the app shows the one-time registration flow.
 4. User creates the only account with username and password.
@@ -88,7 +88,7 @@ Goal:
 - authenticate the existing user and return to the app
 
 User steps:
-1. User opens mpod.
+1. User opens mda.
 2. Frontend checks backend auth/setup state.
 3. If a user exists but no valid session is present, show login.
 4. User logs in with username and password.
@@ -175,7 +175,7 @@ Backend rules:
 ## OPML Import And Export Flow
 
 Import goal:
-- migrate subscriptions into mpod
+- migrate subscriptions into mda
 
 Import steps:
 1. User chooses import OPML.
@@ -414,7 +414,7 @@ Goal:
 User steps:
 1. User starts listening on one device.
 2. Playback state is stored by the backend.
-3. User opens mpod on another device.
+3. User opens mda on another device.
 4. The same episode can resume from stored position using backend state.
 
 Design intent:

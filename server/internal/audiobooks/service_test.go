@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cross/mpod/server/internal/downloads"
-	"github.com/cross/mpod/server/internal/episodes"
-	"github.com/cross/mpod/server/internal/playback"
-	"github.com/cross/mpod/server/internal/playlist"
-	"github.com/cross/mpod/server/internal/storage"
+	"github.com/cross/mda/server/internal/downloads"
+	"github.com/cross/mda/server/internal/episodes"
+	"github.com/cross/mda/server/internal/playback"
+	"github.com/cross/mda/server/internal/playlist"
+	"github.com/cross/mda/server/internal/storage"
 	_ "github.com/mattn/go-sqlite3"
 )
 

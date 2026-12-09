@@ -31,4 +31,4 @@ server/cookie.txt
 local-data/
 server/.gocache/
 server/local-test-data/
-server/mpod-bin
+server/mda-bin

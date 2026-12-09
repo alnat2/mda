@@ -7,10 +7,10 @@ describe("cleanupLegacyPwa", () => {
     vi.restoreAllMocks();
   });
 
-  it("unregisters only mpod service workers and deletes only mpod caches on the origin", async () => {
+  it("unregisters only mda service workers and deletes only mda caches on the origin", async () => {
     const origin = "https://example.com";
-    const unregisterMpodRoot = vi.fn().mockResolvedValue(true);
-    const unregisterMpodFailed = vi.fn().mockResolvedValue(false);
+    const unregisterMdaRoot = vi.fn().mockResolvedValue(true);
+    const unregisterMdaFailed = vi.fn().mockResolvedValue(false);
     const unregisterForeignApp = vi.fn().mockResolvedValue(true);
 
     const mockSw = {
@@ -18,12 +18,12 @@ describe("cleanupLegacyPwa", () => {
         {
           scope: `${origin}/`,
           active: { scriptURL: `${origin}/sw.js` },
-          unregister: unregisterMpodRoot,
+          unregister: unregisterMdaRoot,
         },
         {
           scope: `${origin}/`,
           waiting: { scriptURL: `${origin}/sw.js` },
-          unregister: unregisterMpodFailed,
+          unregister: unregisterMdaFailed,
         },
         {
           scope: `${origin}/other-app/`,
@@ -50,8 +50,8 @@ describe("cleanupLegacyPwa", () => {
       origin,
     });
 
-    expect(unregisterMpodRoot).toHaveBeenCalledTimes(1);
-    expect(unregisterMpodFailed).toHaveBeenCalledTimes(1);
+    expect(unregisterMdaRoot).toHaveBeenCalledTimes(1);
+    expect(unregisterMdaFailed).toHaveBeenCalledTimes(1);
     expect(unregisterForeignApp).not.toHaveBeenCalled();
     expect(result.unregisteredCount).toBe(1);
     expect(result.deletedCaches).toEqual([

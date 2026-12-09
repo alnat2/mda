@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cross/mpod/server/internal/downloads"
-	"github.com/cross/mpod/server/internal/episodes"
-	"github.com/cross/mpod/server/internal/media"
+	"github.com/cross/mda/server/internal/downloads"
+	"github.com/cross/mda/server/internal/episodes"
+	"github.com/cross/mda/server/internal/media"
 )
 
 const (
-	audioProxyUserAgent = "mpod/1.0 (+self-hosted podcast client)"
+	audioProxyUserAgent = "mda/1.0 (+self-hosted podcast client)"
 	audioProxyAccept    = "audio/*, application/octet-stream;q=0.9, */*;q=0.1"
 	minimumStreamRate   = 32 * 1024
 	streamRateHeadroom  = 1.5

@@ -4,7 +4,7 @@ export const LEGACY_API_CACHE_NAMES = [
   "api-data-cache",
 ];
 
-function isMpodServiceWorkerRegistration(
+function isMdaServiceWorkerRegistration(
   reg: ServiceWorkerRegistration,
   origin: string
 ): boolean {
@@ -35,7 +35,7 @@ function isMpodServiceWorkerRegistration(
   return false;
 }
 
-function isMpodCacheName(name: string, origin: string): boolean {
+function isMdaCacheName(name: string, origin: string): boolean {
   if (LEGACY_API_CACHE_NAMES.includes(name)) {
     return true;
   }
@@ -46,7 +46,7 @@ function isMpodCacheName(name: string, origin: string): boolean {
 }
 
 /**
- * Unregisters mpod's own leftover service workers and deletes mpod's legacy PWA/Workbox caches.
+ * Unregisters mda's own leftover service workers and deletes mda's legacy PWA/Workbox caches.
  */
 export async function cleanupLegacyPwa(options?: {
   cacheStorage?: CacheStorage;
@@ -70,11 +70,11 @@ export async function cleanupLegacyPwa(options?: {
   if (sw && typeof sw.getRegistrations === "function") {
     try {
       const registrations = await sw.getRegistrations();
-      const mpodRegistrations = registrations.filter((reg) =>
-        isMpodServiceWorkerRegistration(reg, origin)
+      const mdaRegistrations = registrations.filter((reg) =>
+        isMdaServiceWorkerRegistration(reg, origin)
       );
       const results = await Promise.all(
-        mpodRegistrations.map((reg) => reg.unregister().catch(() => false))
+        mdaRegistrations.map((reg) => reg.unregister().catch(() => false))
       );
       unregisteredCount = results.filter(Boolean).length;
     } catch (error) {
@@ -93,7 +93,7 @@ export async function cleanupLegacyPwa(options?: {
       const keys = await storage.keys();
       await Promise.all(
         keys.map(async (key) => {
-          if (isMpodCacheName(key, origin)) {
+          if (isMdaCacheName(key, origin)) {
             const success = await storage.delete(key);
             if (success) {
               deletedCaches.push(key);

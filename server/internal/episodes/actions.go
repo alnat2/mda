@@ -8,8 +8,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/cross/mpod/server/internal/downloads"
-	"github.com/cross/mpod/server/internal/playlist"
+	"github.com/cross/mda/server/internal/downloads"
+	"github.com/cross/mda/server/internal/playlist"
 )
 
 var (

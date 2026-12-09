@@ -1,4 +1,4 @@
-module github.com/cross/mpod/server
+module github.com/cross/mda/server
 
 go 1.25.0
 

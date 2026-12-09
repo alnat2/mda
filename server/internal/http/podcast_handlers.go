@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cross/mpod/server/internal/episodes"
-	"github.com/cross/mpod/server/internal/podcasts"
-	"github.com/cross/mpod/server/internal/scheduler"
+	"github.com/cross/mda/server/internal/episodes"
+	"github.com/cross/mda/server/internal/podcasts"
+	"github.com/cross/mda/server/internal/scheduler"
 )
 
 const (
@@ -471,7 +471,7 @@ func (r *Router) handlePodcastsExportOPML(w nethttp.ResponseWriter, req *nethttp
 	}
 
 	w.Header().Set("Content-Type", "text/x-opml; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="mpod-subscriptions.opml"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="mda-subscriptions.opml"`)
 	w.WriteHeader(nethttp.StatusOK)
 	_, _ = w.Write(payload)
 }

@@ -60,8 +60,8 @@ vi.mock("@/lib/playback-context", () => ({
   }),
 }));
 
-vi.mock("@/components/mpod", async () => {
-  const actual = await vi.importActual<Record<string, unknown>>("@/components/mpod");
+vi.mock("@/components/mda", async () => {
+  const actual = await vi.importActual<Record<string, unknown>>("@/components/mda");
   return {
     ...actual,
     AuthShell: ({
@@ -164,7 +164,7 @@ describe("App routing", () => {
 
     render(<App />);
 
-    expect(await screen.findByText("Loading mpod")).toBeInTheDocument();
+    expect(await screen.findByText("Loading mda")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Checking session");
     expect(playbackProviderMock).not.toHaveBeenCalled();
 
@@ -272,8 +272,8 @@ describe("App routing", () => {
 
     render(<App />);
 
-    expect(await screen.findByText("mpod is not reachable")).toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent("mpod is not reachable");
+    expect(await screen.findByText("mda is not reachable")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("mda is not reachable");
 
     await user.click(screen.getByRole("button", { name: "Retry" }));
 
@@ -352,7 +352,7 @@ describe("App routing", () => {
     });
 
     expect(sessionSpy).toHaveBeenCalled();
-    expect(screen.queryByText("Loading mpod")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading mda")).not.toBeInTheDocument();
     expect(screen.getByText("Home screen")).toBeInTheDocument();
     expect(playbackProviderMountSpy).toHaveBeenCalledTimes(1);
     expect(playbackProviderUnmountSpy).not.toHaveBeenCalled();
@@ -403,7 +403,7 @@ describe("App routing", () => {
     render(<App />);
 
     expect(await screen.findByText("Home screen")).toBeInTheDocument();
-    expect(screen.queryByText("mpod is not reachable")).not.toBeInTheDocument();
+    expect(screen.queryByText("mda is not reachable")).not.toBeInTheDocument();
     expect(sessionSpy).toHaveBeenCalledTimes(2);
   });
 
@@ -432,7 +432,7 @@ describe("App routing", () => {
 
     render(<App />);
 
-    expect(await screen.findByText("mpod is not reachable")).toBeInTheDocument();
+    expect(await screen.findByText("mda is not reachable")).toBeInTheDocument();
     expect(sessionSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -452,7 +452,7 @@ describe("App routing", () => {
         });
       }
 
-      expect(screen.getByText("mpod is not reachable")).toBeInTheDocument();
+      expect(screen.getByText("mda is not reachable")).toBeInTheDocument();
       expect(sessionSpy).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();
@@ -475,7 +475,7 @@ describe("App routing", () => {
         });
       }
 
-      expect(screen.getByText("mpod is not reachable")).toBeInTheDocument();
+      expect(screen.getByText("mda is not reachable")).toBeInTheDocument();
       expect(sessionSpy).toHaveBeenCalledTimes(3);
 
       sessionSpy.mockResolvedValueOnce({
@@ -612,5 +612,51 @@ describe("App routing", () => {
     // Wait past the original 400ms backoff to ensure the first loop did not fire attempts 2 and 3
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(callCount).toBe(3);
+  });
+
+  it("syncs app favicon and theme-color with active theme", async () => {
+    const favicon = document.createElement("link");
+    favicon.id = "app-favicon";
+    favicon.rel = "icon";
+    favicon.href = "/favicon.svg";
+    document.head.appendChild(favicon);
+
+    const themeMeta = document.createElement("meta");
+    themeMeta.name = "theme-color";
+    themeMeta.content = "#ffffff";
+    document.head.appendChild(themeMeta);
+
+    window.localStorage.setItem("theme", "dark");
+    mockSession({
+      authenticated: false,
+      user: null,
+      setupRequired: false,
+    });
+
+    try {
+      render(<App />);
+      await screen.findByText("Login screen");
+
+      await waitFor(() => {
+        expect(favicon.getAttribute("href")).toBe("/favicon-dark.svg");
+        expect(themeMeta.getAttribute("content")).toBe("#1c1f24");
+      });
+
+      window.localStorage.setItem("theme", "light");
+      act(() => {
+        window.dispatchEvent(
+          new StorageEvent("storage", { key: "theme", newValue: "light" })
+        );
+      });
+
+      await waitFor(() => {
+        expect(favicon.getAttribute("href")).toBe("/favicon-light.svg");
+        expect(themeMeta.getAttribute("content")).toBe("#ffffff");
+      });
+    } finally {
+      window.localStorage.removeItem("theme");
+      favicon.remove();
+      themeMeta.remove();
+    }
   });
 });

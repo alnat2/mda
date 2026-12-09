@@ -1,5 +1,5 @@
 services:
-  mpod:
+  mda:
     build:
       context: .
       dockerfile: Dockerfile
@@ -12,7 +12,7 @@ services:
       TZ: ${TZ:-UTC}
       SESSION_SECRET: ${SESSION_SECRET:-change-me}
       DATA_DIR: ${DATA_DIR:-/data}
-      DB_PATH: ${DB_PATH:-/data/mpod.sqlite}
+      DB_PATH: ${DB_PATH:-/data/mda.sqlite}
       DOWNLOADS_DIR: ${DOWNLOADS_DIR:-/data/downloads}
       AUDIOBOOKS_DIR: ${AUDIOBOOKS_DIR:-/share/audio/abooks/}
       DAILY_REFRESH_TIME: ${DAILY_REFRESH_TIME:-03:00}
@@ -21,9 +21,9 @@ services:
       SOCKS5_USERNAME: ${SOCKS5_USERNAME:-}
       SOCKS5_PASSWORD: ${SOCKS5_PASSWORD:-}
     volumes:
-      - mpod_data:/data
+      - mda_data:/data
       - ${AUDIOBOOKS_PATH:-./audiobooks}:/share/audio/abooks/:ro
     restart: unless-stopped
 
 volumes:
-  mpod_data:
+  mda_data:

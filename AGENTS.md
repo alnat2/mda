@@ -1,4 +1,4 @@
-# mpod
+# mda
 
 Single-user web application: React frontend, Go backend, SQLite, local storage. Не native mobile app, desktop app или CLI.
 
