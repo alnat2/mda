@@ -12,8 +12,8 @@
 
 ## Репозиторий
 
-- GitHub: `alnat2/mpod` (remote репозиторий пока со старым именем).
-- Gitea mirror: `http://192.168.0.222:3000/admin/mpod.git`; настроена синхронизация из GitHub.
+- GitHub: `alnat2/mda`.
+- Gitea mirror: `http://192.168.0.222:3000/admin/mda.git`; настроена синхронизация из GitHub.
 
 ## Test
 
