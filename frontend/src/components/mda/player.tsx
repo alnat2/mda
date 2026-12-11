@@ -33,6 +33,7 @@ import { formatClock } from "@/screens/screen-utils";
 import { Artwork } from "./artwork";
 import { BottomSheet } from "./bottom-sheet";
 import { GoToTimeModal } from "./go-to-time-modal";
+import { PlayerAssetIcon } from "./player-asset-icon";
 import {
   defaultPodcastPlaybackSpeed,
   defaultAudiobookPlaybackSpeed,
@@ -145,40 +146,6 @@ function getSeekDurationSeconds(elapsedLabel: string, remainingLabel: string) {
   }
 
   return elapsedSeconds + remainingSeconds;
-}
-
-function PlayerAssetIcon({
-  src,
-  name,
-  className,
-  assetClassName,
-}: {
-  src: string;
-  name: "backward" | "forward" | "play" | "speed";
-  className: string;
-  assetClassName: string;
-}) {
-  return (
-    <span
-      className={cn("relative block shrink-0", className)}
-      data-player-icon={name}
-      aria-hidden="true"
-    >
-      <span
-        className={cn("absolute bg-current", assetClassName)}
-        style={{
-          maskImage: `url("${src}")`,
-          maskPosition: "center",
-          maskRepeat: "no-repeat",
-          maskSize: "100% 100%",
-          WebkitMaskImage: `url("${src}")`,
-          WebkitMaskPosition: "center",
-          WebkitMaskRepeat: "no-repeat",
-          WebkitMaskSize: "100% 100%",
-        }}
-      />
-    </span>
-  );
 }
 
 function LabeledSeekControl({

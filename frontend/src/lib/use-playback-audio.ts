@@ -1749,17 +1749,26 @@ export function usePlaybackAudio({
   ]);
 
   const playEpisode = useCallback(
-    (episodeId: number) => {
+    (
+      episodeId: number,
+      options?: { forceReload?: boolean; episode?: QueueEpisode }
+    ) => {
       const currentGen = prepareSourceSwitch();
       completionGenerationRef.current = null;
       completedAudioSourceRef.current = null;
       setPlaybackError(null);
       userInitiatedPlayRef.current = true;
       const queuedEpisode =
+        options?.episode ??
+        queueRef.current.find(
+          (episode) =>
+            !isAudiobookQueueItem(episode) && episode.id === episodeId
+        ) ??
         queue.find(
           (episode) =>
             !isAudiobookQueueItem(episode) && episode.id === episodeId
-        ) ?? null;
+        ) ??
+        null;
       if (queuedEpisode) {
         allowPlaybackProgress(queuedEpisode);
       }
@@ -1820,7 +1829,8 @@ export function usePlaybackAudio({
             setPlaying(false);
             setPlaybackError(describeMediaError(audio.error));
           },
-          () => sourceGenerationRef.current === currentGen
+          () => sourceGenerationRef.current === currentGen,
+          options?.forceReload
         );
       })();
     },
@@ -1832,6 +1842,7 @@ export function usePlaybackAudio({
       pendingPlayEpisodeIdRef,
       prepareSourceSwitch,
       queue,
+      queueRef,
       refreshPlaybackState,
       setActiveItemKey,
       setPlaybackError,
@@ -1847,9 +1858,12 @@ export function usePlaybackAudio({
   );
 
   const playQueueItem = useCallback(
-    (item: QueueEpisode) => {
+    (item: QueueEpisode, options?: { forceReload?: boolean }) => {
       if (!isAudiobookQueueItem(item)) {
-        playEpisode(item.id);
+        playEpisode(item.id, {
+          forceReload: options?.forceReload,
+          episode: item,
+        });
         return;
       }
 
@@ -1908,7 +1922,8 @@ export function usePlaybackAudio({
             setPlaying(false);
             setPlaybackError(describeMediaError(audio.error));
           },
-          () => sourceGenerationRef.current === currentGen
+          () => sourceGenerationRef.current === currentGen,
+          options?.forceReload
         );
       })();
     },
@@ -2141,12 +2156,30 @@ export function usePlaybackAudio({
     ]
   );
 
+  const retryPlayback = useCallback(async () => {
+    setPlaybackError(null);
+    const previous = currentEpisodeRef.current;
+    const refreshed = await loadQueue({ apply: true });
+    const refreshedQueue = refreshed?.queue ?? queueRef.current;
+    const matchedPrevious = previous
+      ? refreshedQueue.find((item) => sameQueueItem(item, previous))
+      : undefined;
+    const target = matchedPrevious ?? refreshedQueue[0] ?? previous;
+
+    if (!target) {
+      return;
+    }
+
+    playQueueItem(target, { forceReload: true });
+  }, [currentEpisodeRef, loadQueue, playQueueItem, queueRef, setPlaybackError]);
+
 	return {
 	  cancelAutoAdvance,
 	  playToggle,
 	  playEpisode,
 	  playQueueItem,
 	  playAudiobookTrack,
+	  retryPlayback,
 	  seekForward,
 	  seekBackward,
 	  seekTo,

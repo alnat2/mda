@@ -3,6 +3,7 @@ import type { ReactNode, TouchEvent } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+import { useRegisterOpenModal } from "@/lib/modal-presence";
 
 type ModalScreenProps = {
   className?: string;
@@ -19,6 +20,7 @@ export function ModalScreen({
   onClose,
   title,
 }: ModalScreenProps) {
+  useRegisterOpenModal();
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const swipeArmedRef = useRef(false);
   const onCloseRef = useRef(onClose);

@@ -91,7 +91,8 @@ Rules:
 - when proxy usage is disabled, display the static description `Turn on if direct connection update fails.`
 - when proxy runtime configuration is not available on the server, display `Proxy runtime configuration is not available.`
 - do not display proxy or scheduler status in the Settings page header
-- desktop keeps the wide refresh card on the left and the remaining settings in a compact `2×2` grid; mobile stacks the same cards vertically
+- desktop uses a `3×2` card grid (`Feed daily refresh`, `Use SOCKS5 proxy`, `Session` in row 1; `Use dark theme`, `Use mini player`, `Export OPML` in row 2); mobile stacks the same cards vertically (`Feed daily refresh`, `Use dark theme`, `Use SOCKS5 proxy`, `Use mini player`, `Export OPML`, `Session`)
+- `Use mini player` is a client-persisted browser preference (`localStorage`, enabled by default, similar to `Use dark theme`) controlling whether the floating `MiniPlayer` appears on non-`Player` authenticated routes
 
 ### Error Text and Status Styling
 
@@ -384,6 +385,17 @@ Decision:
   - On desktop: time is displayed on the right before action buttons.
   - On mobile: time is displayed on the 3rd row under subtitle.
   - Artwork on mobile remains hidden; on desktop artwork is visible.
+
+### Floating Mini-Player
+
+Decision:
+- display a compact floating `MiniPlayer` pill (`-15`, `Play`/`Pause`, `+30`) on all authenticated routes except `/home` (`Player`) when `Use mini player` is enabled (enabled by default)
+
+Rules:
+- hide the mini-player when no playable item is loaded in the queue or while the initial queue is loading
+- hide the mini-player while any modal (`ModalScreen` / `AddPodcastModal`) is open
+- tapping or clicking the mini-player pill background performs no navigation or playback action
+- playback errors triggered from non-`Player` screens display through the shared `ScreenBannerStack` `ErrorBanner` overlay so errors from the mini-player remain visible outside `/home` without overlapping screen-level banners
 
 ## Guidance For Frontend Implementation
 

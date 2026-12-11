@@ -206,7 +206,9 @@ function TooltipTrigger({
 
     onClick?.(event);
     if (!event.defaultPrevented) {
-      event.currentTarget?.blur();
+      if (event.detail > 0) {
+        event.currentTarget?.blur();
+      }
       context?.setOpen(false);
     }
   };

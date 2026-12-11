@@ -219,12 +219,13 @@ export function primeAudioSource(
   markPrimed: () => void,
   onReady: () => void,
   onFailure: () => void,
-  isActive?: () => boolean
+  isActive?: () => boolean,
+  forceReload?: boolean
 ) {
   const targetSrc = getAudioSourceUrl(episode);
   const sourceChanged = !audio.src.includes(targetSrc);
   const hasError = audio.error !== null;
-  const needsLoad = sourceChanged || hasError;
+  const needsLoad = sourceChanged || hasError || Boolean(forceReload);
   let settled = false;
 
   const cleanup = () => {
@@ -268,7 +269,7 @@ export function primeAudioSource(
   };
 
   if (needsLoad) {
-    if (sourceChanged) {
+    if (sourceChanged || forceReload) {
       audio.src = targetSrc;
     }
     audio.load();

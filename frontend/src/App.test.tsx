@@ -52,21 +52,66 @@ const playbackProviderMock = vi.fn(
 );
 
 const reloadQueueMock = vi.fn();
+const retryPlaybackMock = vi.fn();
+const playToggleMock = vi.fn();
+const seekBackwardMock = vi.fn();
+const seekForwardMock = vi.fn();
+const clearPlaybackErrorMock = vi.fn();
 
 vi.mock("@/lib/playback-context", async () => {
   const { createContext, useContext } = await import("react");
   const PlaybackDispatchTestContext = createContext<{
     reloadQueue: typeof reloadQueueMock;
+    retryPlayback: typeof retryPlaybackMock;
+    playToggle: typeof playToggleMock;
+    seekBackward: typeof seekBackwardMock;
+    seekForward: typeof seekForwardMock;
+    clearPlaybackError: typeof clearPlaybackErrorMock;
+  } | null>(null);
+  const PlaybackStateTestContext = createContext<{
+    queue: [];
+    currentEpisode: null;
+    playing: boolean;
+    playbackError: string | null;
+    speedLabel: "Speed 1.3x";
+    loading: boolean;
   } | null>(null);
 
   return {
     PlaybackProvider: (props: { children: ReactNode }) => (
-      <PlaybackDispatchTestContext.Provider
-        value={{ reloadQueue: reloadQueueMock }}
+      <PlaybackStateTestContext.Provider
+        value={{
+          queue: [],
+          currentEpisode: null,
+          playing: false,
+          playbackError: null,
+          speedLabel: "Speed 1.3x",
+          loading: false,
+        }}
       >
-        {playbackProviderMock(props)}
-      </PlaybackDispatchTestContext.Provider>
+        <PlaybackDispatchTestContext.Provider
+          value={{
+            reloadQueue: reloadQueueMock,
+            retryPlayback: retryPlaybackMock,
+            playToggle: playToggleMock,
+            seekBackward: seekBackwardMock,
+            seekForward: seekForwardMock,
+            clearPlaybackError: clearPlaybackErrorMock,
+          }}
+        >
+          {playbackProviderMock(props)}
+        </PlaybackDispatchTestContext.Provider>
+      </PlaybackStateTestContext.Provider>
     ),
+    usePlaybackState: () => {
+      const context = useContext(PlaybackStateTestContext);
+      if (!context) {
+        throw new Error(
+          "usePlaybackState must be used within PlaybackProvider"
+        );
+      }
+      return context;
+    },
     usePlaybackDispatch: () => {
       const context = useContext(PlaybackDispatchTestContext);
       if (!context) {

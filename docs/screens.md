@@ -264,6 +264,7 @@ Content:
 - read-only proxy configured status
 - read-only proxy runtime identity status inside the proxy setting card description when proxy usage is enabled, with external IP and country
 - dark-theme switch
+- `Use mini player` switch (client-persisted browser preference, enabled by default)
 - logout action
 
 UX notes:
@@ -275,46 +276,29 @@ UX notes:
 - when proxy usage is disabled, the proxy card description shows the static guidance `Turn on if direct connection update fails.`
 - when proxy usage is enabled and runtime lookup fails, the proxy card description shows the explicit backend error in destructive color rather than inventing geo or connectivity details
 - when proxy configuration is not available, the proxy card description shows `Proxy runtime configuration is not available.`
-- desktop uses a wide daily-refresh card on the left and a `2×2` grid of compact setting cards on the right; mobile stacks all cards in one column
+- desktop uses a `3×2` card grid (`Feed daily refresh`, `Use SOCKS5 proxy`, `Session` in row 1; `Use dark theme`, `Use mini player`, `Export OPML` in row 2); mobile stacks all cards in one column (`Feed daily refresh`, `Use dark theme`, `Use SOCKS5 proxy`, `Use mini player`, `Export OPML`, `Session`)
 - for daily refresh time, the save action should be secondary when the time has not changed and primary only after the user changes the time
 - do not add cleanup toggles unless product decisions are intentionally changed
 
 ## Persistent Authenticated UI
 
-### 8. Player Bar
+### 8. Player Bar / Floating Mini-Player
 
 This is a persistent component, not a primary route.
 
 Purpose:
-- keep playback available while the user browses the app
+- keep playback controls accessible while the user browses non-`Player` screens
 
-Content:
-- current podcast episode or audiobook chapter title
-- podcast name or audiobook context
-- play or pause
-- progress display and seek affordance
-- current-time button that opens `Go to time` with hour-and-minute entry
-- skip backward by 15 seconds and forward by 30 seconds
-- playback speed control using the canonical options in [frontend-decisions.md](frontend-decisions.md#playback-speed-control)
-- on mobile, playback speed options open in a bottom sheet; desktop keeps the dropdown presentation
-- optional entry point to expanded controls if later approved
-
-Content variants:
-- podcast episode shows `Show notes`
-- folder-backed audiobook shows `Show chapters`
-- standalone audiobook file has no notes/chapters secondary action
+Content (`MiniPlayer`):
+- rewind 15 seconds (`-15`)
+- play or pause (`Play` / `Pause`)
+- forward 30 seconds (`+30`)
 
 Behavior:
-- visible when a podcast episode or audiobook chapter is loaded for playback
-- remains available across authenticated screens
-- uses backend audio streaming for playback, preferring downloaded audio when available
-- restores the backend-owned speed preference for the current media type
-- default podcast speed is `Speed 1.3x`; default audiobook speed is `Speed 1x`
-
-UX notes:
-- this should be central to the app experience
-- it allows browsing and listening to coexist, which is important for mda
-- mobile playback controls should be treated as first-class, not as a desktop afterthought
+- visible across authenticated screens other than `/home` (`Player`) when `Use mini player` is enabled (default on), a current playable item exists in the queue, and no modal is open
+- tapping the pill background performs no action
+- surfaces playback errors in the screen-level `ErrorBanner` overlay on non-`Player` screens
+- full player controls (speed, progress slider, `Go to time`, `Show notes`, `Show chapters`) live on `/home` (`Player`)
 
 ## Supporting Overlays And Dialogs
 

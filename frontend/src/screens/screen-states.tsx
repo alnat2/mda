@@ -1,4 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -14,11 +21,45 @@ type ScreenStateProps = {
   title: string;
 };
 
+const ScreenBannerPortalContext = createContext<HTMLElement | null>(null);
+
+export function ScreenBannerHost({
+  banners,
+  children,
+}: {
+  banners?: ReactNode;
+  children: ReactNode;
+}) {
+  const [portalTarget, setPortalTarget] = useState<HTMLDivElement | null>(null);
+
+  return (
+    <ScreenBannerPortalContext.Provider value={portalTarget}>
+      <div
+        data-slot="screen-banner-host"
+        className="pointer-events-none fixed top-[56px] left-1/2 z-50 flex w-full max-w-[1040px] -translate-x-1/2 flex-col gap-3 px-4 md:top-[100px]"
+      >
+        {banners}
+        <div
+          ref={setPortalTarget}
+          className="flex flex-col gap-3 empty:hidden"
+        />
+      </div>
+      {children}
+    </ScreenBannerPortalContext.Provider>
+  );
+}
+
 export function ScreenBannerStack({
   children,
 }: {
   children: ReactNode;
 }) {
+  const portalTarget = useContext(ScreenBannerPortalContext);
+
+  if (portalTarget) {
+    return createPortal(children, portalTarget);
+  }
+
   return (
     <div className="pointer-events-none fixed top-[56px] left-1/2 z-50 flex w-full max-w-[1040px] -translate-x-1/2 flex-col gap-3 px-4 md:top-[100px]">
       {children}

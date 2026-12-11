@@ -994,4 +994,89 @@ describe("PB-01 Recovery", () => {
     });
     expect(audio.loadImpl).toHaveBeenCalledTimes(1);
   });
+
+  it("retries loading and playing the current audio source after a media error", async () => {
+    const user = userEvent.setup();
+    const queueSpy = vi.spyOn(api.playback, "queue").mockResolvedValue({
+      queue: [
+        {
+          ...episodes.get(1)!,
+          podcastTitle: "Podcast 1",
+          playback: {
+            episodeId: 1,
+            positionSeconds: 42,
+            lastUpdated: "2026-05-10T10:00:00Z",
+          },
+        },
+      ],
+      activePlayback: { episodeId: 1, lastUpdated: "2026-05-10T10:00:00Z" },
+    });
+
+    function RetryHarness() {
+      const { playing, playbackError, playToggle, retryPlayback } = usePlayback();
+      return (
+        <div>
+          <div data-testid="playing">{playing ? "yes" : "no"}</div>
+          <div data-testid="playback-error">{playbackError ?? "none"}</div>
+          <button type="button" onClick={playToggle}>
+            Toggle Play
+          </button>
+          <button type="button" onClick={() => void retryPlayback?.()}>
+            Retry Playback
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <PlaybackProvider>
+        <RetryHarness />
+      </PlaybackProvider>
+    );
+
+    await waitFor(() => {
+      expect(queueSpy).toHaveBeenCalledTimes(1);
+    });
+
+    await user.click(screen.getByRole("button", { name: "Toggle Play" }));
+
+    const audio = RecoveryFakeAudio.first!;
+    await waitFor(() => {
+      expect(audio.loadImpl).toHaveBeenCalledTimes(1);
+    });
+
+    // Simulate 404 / media load failure
+    audio.error = { code: 4 };
+    await act(async () => {
+      audio.emit("error");
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("playback-error")).toHaveTextContent(
+        "Audio source is not supported."
+      );
+      expect(screen.getByTestId("playing")).toHaveTextContent("no");
+    });
+
+    // Retry must refresh queue AND force a new audio.load() + play()
+    audio.error = null;
+    await user.click(screen.getByRole("button", { name: "Retry Playback" }));
+
+    await waitFor(() => {
+      expect(queueSpy).toHaveBeenCalledTimes(2);
+      expect(audio.loadImpl).toHaveBeenCalledTimes(2);
+    });
+
+    audio.readyState = 1;
+    await act(async () => {
+      audio.emit("loadedmetadata");
+      audio.emit("canplay");
+    });
+
+    await waitFor(() => {
+      expect(audio.playImpl).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("playing")).toHaveTextContent("yes");
+      expect(screen.getByTestId("playback-error")).toHaveTextContent("none");
+    });
+  });
 });

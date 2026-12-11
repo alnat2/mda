@@ -6,6 +6,7 @@ import {
   CenterLoadingState,
   ErrorBanner,
   ListLoadingState,
+  ScreenBannerHost,
   ScreenBannerStack,
   UndoBanner,
 } from "./screen-states";
@@ -71,6 +72,31 @@ describe("screen state helpers", () => {
       "top-[56px]",
       "pointer-events-none"
     );
+  });
+
+  it("portals ScreenBannerStack into a single shared ScreenBannerHost so global and screen banners do not overlap", () => {
+    const { container } = render(
+      <ScreenBannerHost
+        banners={<ErrorBanner>Audio playback failed</ErrorBanner>}
+      >
+        <main>
+          <ScreenBannerStack>
+            <ErrorBanner>Failed to update proxy</ErrorBanner>
+          </ScreenBannerStack>
+        </main>
+      </ScreenBannerHost>
+    );
+
+    const fixedBannerContainers = container.querySelectorAll(".fixed");
+    expect(fixedBannerContainers).toHaveLength(1);
+
+    const host = fixedBannerContainers[0]!;
+    const alerts = screen.getAllByRole("alert");
+    expect(alerts).toHaveLength(2);
+    expect(host).toContainElement(alerts[0]!);
+    expect(host).toContainElement(alerts[1]!);
+    expect(alerts[0]).toHaveTextContent("Audio playback failed");
+    expect(alerts[1]).toHaveTextContent("Failed to update proxy");
   });
 
   it("announces loading states politely", () => {

@@ -17,6 +17,7 @@ import {
 } from "@/lib/api";
 import { useIsMobileViewport } from "@/lib/use-is-mobile-viewport";
 import { useLatestRequest } from "@/lib/use-latest-request";
+import { useMiniPlayerEnabled } from "@/lib/mini-player-setting";
 import { retryTransient } from "@/lib/wake-recovery";
 
 import { AddPodcastModal, type AddPodcastModalMode } from "./add-podcast-modal";
@@ -119,7 +120,7 @@ function SettingsCard({
           </p>
         </div>
         {action ? (
-          <div className="flex w-[116px] shrink-0 items-center justify-end">
+          <div className="flex shrink-0 items-center justify-end min-[1360px]:w-[116px]">
             {action}
           </div>
         ) : null}
@@ -147,6 +148,7 @@ export function SettingsScreen({ onSessionChange }: SettingsScreenProps) {
   const [reloadKey, setReloadKey] = useState(0);
   const statusPollRequests = useLatestRequest();
   const mountedRef = useRef(true);
+  const [miniPlayerEnabled, setMiniPlayerEnabled] = useMiniPlayerEnabled();
   const proxyConfigured = settings?.proxyConfigured || proxyStatus?.proxyConfigured || false;
 
   useEffect(() => {
@@ -381,17 +383,13 @@ export function SettingsScreen({ onSessionChange }: SettingsScreenProps) {
           <PullToRefresh enabled={isMobile} onRefresh={refreshSettings}>
           <div className="mda-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4 pb-20 md:py-6">
             <div className="flex w-full flex-col gap-4">
-              <div className="grid items-start gap-4 min-[1360px]:grid-cols-[1fr_680px] min-[1360px]:gap-6">
-                <div className="flex min-w-0 flex-col">
-                  <div>
-                    <h2 className="text-base leading-6 font-semibold text-card-foreground">
-                      Feed daily refresh
-                    </h2>
-                    <p className="mt-1 text-sm leading-5 text-muted-foreground">
-                      Feeds are refreshed once per day at a single global time.
-                    </p>
-                  </div>
-                  <div className="mt-4 flex w-full items-center gap-2 min-[1360px]:w-[220px]">
+              <div className="grid gap-4 min-[1360px]:grid-cols-3">
+                <SettingsCard
+                  className="min-[1360px]:order-1"
+                  title="Feed daily refresh"
+                  description="Feeds are refreshed once per day at a single global time."
+                >
+                  <div className="flex w-full items-center gap-2">
                     <Input
                       type="text"
                       inputMode="numeric"
@@ -422,80 +420,96 @@ export function SettingsScreen({ onSessionChange }: SettingsScreenProps) {
                     />
                     <Button
                       type="button"
-                      className="h-9 shrink-0 rounded-md px-4 font-medium shadow-xs"
+                      className="h-9 w-[116px] shrink-0 rounded-md px-4 font-medium shadow-xs min-[1360px]:w-auto"
                       disabled={saving || loading || !isValid24HourTime(dailyRefreshTime)}
                       onClick={() => void handleSaveRefreshTime()}
                     >
                       Save time
                     </Button>
                   </div>
-                </div>
+                </SettingsCard>
 
-                <div className="grid gap-4 min-[1360px]:grid-cols-2">
-                  <SettingsCard
-                    title="Use SOCKS5 proxy"
-                    description={getProxyDescription(
-                      proxyConfigured,
-                      settings,
-                      proxyStatus
-                    )}
-                    action={
-                      <Switch
-                        aria-label="Use SOCKS5 proxy"
-                        size="lg"
-                        checked={settings?.proxyEnabled ?? false}
-                        disabled={!proxyConfigured}
-                        onCheckedChange={(checked) =>
-                          void handleProxyEnabledChange(checked)
-                        }
-                      />
-                    }
-                  />
+                <SettingsCard
+                  className="min-[1360px]:order-4"
+                  title="Use dark theme"
+                  description="Use this option if it feels more comfortable for you."
+                  action={
+                    <Switch
+                      aria-label="Use dark theme"
+                      size="lg"
+                      checked={resolvedTheme === "dark"}
+                      onCheckedChange={(checked) =>
+                        setTheme(checked ? "dark" : "light")
+                      }
+                    />
+                  }
+                />
 
-                  <SettingsCard
-                    title="Use dark theme"
-                    description="Use this option if it feels more comfortable for you."
-                    action={
-                      <Switch
-                        aria-label="Use dark theme"
-                        size="lg"
-                        checked={resolvedTheme === "dark"}
-                        onCheckedChange={(checked) =>
-                          setTheme(checked ? "dark" : "light")
-                        }
-                      />
-                    }
-                  />
+                <SettingsCard
+                  className="min-[1360px]:order-2"
+                  title="Use SOCKS5 proxy"
+                  description={getProxyDescription(
+                    proxyConfigured,
+                    settings,
+                    proxyStatus
+                  )}
+                  action={
+                    <Switch
+                      aria-label="Use SOCKS5 proxy"
+                      size="lg"
+                      checked={settings?.proxyEnabled ?? false}
+                      disabled={!proxyConfigured}
+                      onCheckedChange={(checked) =>
+                        void handleProxyEnabledChange(checked)
+                      }
+                    />
+                  }
+                />
 
-                  <SettingsCard
-                    title="Export OPML"
-                    description="Download the current subscription list as an OPML file."
-                    action={
-                      <Button
-                        asChild
-                        type="button"
-                        className="h-9 w-[115px] rounded-md px-3 font-medium shadow-xs"
-                      >
-                        <a href={api.podcasts.exportOPMLPath}>Export OPML</a>
-                      </Button>
-                    }
-                  />
+                <SettingsCard
+                  className="min-[1360px]:order-5"
+                  title="Use mini player"
+                  description="Control playback from any screen with compact player."
+                  action={
+                    <Switch
+                      aria-label="Use mini player"
+                      size="lg"
+                      checked={miniPlayerEnabled}
+                      onCheckedChange={setMiniPlayerEnabled}
+                    />
+                  }
+                />
 
-                  <SettingsCard
-                    title="Session"
-                    description="End the current browser session"
-                    action={
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="h-9 w-[115px] rounded-md px-3 font-medium shadow-xs"
-                        onClick={() => void handleLogout()}
-                      >
-                        Log out
-                      </Button>
-                    }
-                  />
-                </div>
+                <SettingsCard
+                  className="min-[1360px]:order-6"
+                  title="Export OPML"
+                  description="Download the current subscription list as an OPML file."
+                  action={
+                    <Button
+                      asChild
+                      type="button"
+                      className="h-9 w-[115px] rounded-md px-3 font-medium shadow-xs"
+                    >
+                      <a href={api.podcasts.exportOPMLPath}>Export OPML</a>
+                    </Button>
+                  }
+                />
+
+                <SettingsCard
+                  className="min-[1360px]:order-3"
+                  title="Session"
+                  description="End the current browser session"
+                  action={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="h-9 w-[115px] rounded-md px-3 font-medium shadow-xs"
+                      onClick={() => void handleLogout()}
+                    >
+                      Log out
+                    </Button>
+                  }
+                />
               </div>
               {settings?.appBuild ? (
                 <div className="mt-4 text-sm font-medium text-secondary-foreground">

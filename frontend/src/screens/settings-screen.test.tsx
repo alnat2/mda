@@ -316,6 +316,30 @@ describe("SettingsScreen", () => {
     expect(screen.getByRole("switch", { name: "Use SOCKS5 proxy" })).toBeEnabled();
   });
 
+  it("toggles mini player locally without saving backend settings", async () => {
+    const user = userEvent.setup();
+    const updateSpy = vi.spyOn(api.settings, "update");
+
+    renderScreen();
+
+    await screen.findByRole("heading", { name: "Settings" });
+    const miniPlayerSwitch = screen.getByRole("switch", {
+      name: "Use mini player",
+    });
+    expect(miniPlayerSwitch).toBeChecked();
+    expect(
+      screen.getByText("Control playback from any screen with compact player.")
+    ).toBeInTheDocument();
+
+    await user.click(miniPlayerSwitch);
+
+    await waitFor(() => {
+      expect(miniPlayerSwitch).not.toBeChecked();
+      expect(window.localStorage.getItem("mda.useMiniPlayer")).toBe("false");
+    });
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
   it("logs out and redirects to login", async () => {
     const user = userEvent.setup();
     const onSessionChange = vi.fn();

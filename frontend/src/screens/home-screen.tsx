@@ -401,6 +401,7 @@ export function HomeScreen() {
   const {
     updateQueue: setQueue,
     reloadQueue,
+    retryPlayback,
     playToggle,
     playQueueItem,
     playAudiobookTrack,
@@ -719,7 +720,7 @@ export function HomeScreen() {
                  onClose={clearPlaybackError}
                  onRetry={() => {
                    clearPlaybackError();
-                   void reloadQueue();
+                   void (retryPlayback ?? reloadQueue)();
                  }}
                >
                  {playbackError}

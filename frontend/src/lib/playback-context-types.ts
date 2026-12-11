@@ -24,6 +24,7 @@ export type PlaybackContextType = {
   seekForward: () => void;
   seekBackward: () => void;
   reloadQueue: () => Promise<void>;
+  retryPlayback?: () => Promise<void>;
   updateQueue: Dispatch<SetStateAction<QueueEpisode[]>>;
 };
 
@@ -41,6 +42,7 @@ export type PlaybackStateContextType = Omit<
   | "seekForward"
   | "seekBackward"
   | "reloadQueue"
+  | "retryPlayback"
   | "updateQueue"
 >;
 
@@ -61,5 +63,6 @@ export type PlaybackDispatchContextType = Pick<
   | "seekForward"
   | "seekBackward"
   | "reloadQueue"
+  | "retryPlayback"
   | "updateQueue"
 >;

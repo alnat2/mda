@@ -16,9 +16,11 @@ import {
   AppShell,
   AppShellContext,
   AuthShell,
+  MiniPlayer,
   getActiveNavItem,
 } from "@/components/mda";
 import { AddPodcastModal, type AddPodcastModalMode } from "@/screens/add-podcast-modal";
+import { ErrorBanner, ScreenBannerHost } from "@/screens/screen-states";
 import { ScreenErrorBoundary } from "@/components/screen-error-boundary";
 import {
   subscribeToUnauthorized,
@@ -31,7 +33,13 @@ import {
   SESSION_RETRY_CONFIG,
 } from "@/lib/session-recovery";
 import { useLatestRequest } from "@/lib/use-latest-request";
-import { PlaybackProvider, usePlaybackDispatch } from "@/lib/playback-context";
+import { useMiniPlayerEnabled } from "@/lib/mini-player-setting";
+import { useHasOpenModal } from "@/lib/modal-presence";
+import {
+  PlaybackProvider,
+  usePlaybackDispatch,
+  usePlaybackState,
+} from "@/lib/playback-context";
 import { prefetchAllRoutes, prefetchRoute } from "@/lib/route-prefetch";
 import { clearCachedAudiobooks, clearCachedSettings } from "@/lib/screen-cache";
 import { SubscriptionsCacheProvider } from "@/lib/subscriptions-cache-provider";
@@ -161,7 +169,17 @@ function AuthenticatedAppLayout() {
   const activeNavItem = getActiveNavItem(location.pathname);
   const onAddHandlerRef = useRef<(() => void) | undefined>(undefined);
   const [addModalMode, setAddModalMode] = useState<AddPodcastModalMode>(null);
-  const { reloadQueue } = usePlaybackDispatch();
+  const [miniPlayerEnabled] = useMiniPlayerEnabled();
+  const hasOpenModal = useHasOpenModal();
+  const { currentEpisode, loading, playing, playbackError } = usePlaybackState();
+  const {
+    reloadQueue,
+    retryPlayback,
+    playToggle,
+    seekBackward,
+    seekForward,
+    clearPlaybackError,
+  } = usePlaybackDispatch();
 
   const setOnAddPodcast = useCallback((handler: (() => void) | undefined) => {
     onAddHandlerRef.current = handler;
@@ -184,9 +202,30 @@ function AuthenticatedAppLayout() {
   );
 
   const isSubscriptions = location.pathname.startsWith("/subscriptions");
+  const isPlayerRoute = location.pathname === "/home" || location.pathname === "/";
+  const showMiniPlayer =
+    miniPlayerEnabled &&
+    !isPlayerRoute &&
+    !loading &&
+    currentEpisode !== null &&
+    !hasOpenModal &&
+    addModalMode === null;
+
+  const playbackBanner =
+    !isPlayerRoute && playbackError ? (
+      <ErrorBanner
+        onClose={clearPlaybackError}
+        onRetry={() => {
+          clearPlaybackError();
+          void (retryPlayback ?? reloadQueue)();
+        }}
+      >
+        {playbackError}
+      </ErrorBanner>
+    ) : null;
 
   return (
-    <>
+    <ScreenBannerHost banners={playbackBanner}>
       <AppShell
         activeNavItem={activeNavItem}
         className={isSubscriptions ? "px-0 md:px-6 xl:px-20" : undefined}
@@ -202,6 +241,15 @@ function AuthenticatedAppLayout() {
           </RouteTransition>
         </AppShellContext.Provider>
       </AppShell>
+      {showMiniPlayer ? (
+        <MiniPlayer
+          className="fixed bottom-[calc(69px+env(safe-area-inset-bottom))] left-1/2 z-30 -translate-x-1/2 md:bottom-[54px]"
+          playing={playing}
+          onPlay={() => void playToggle()}
+          onBack={() => void seekBackward()}
+          onForward={() => void seekForward()}
+        />
+      ) : null}
       <AddPodcastModal
         mode={addModalMode}
         onClose={() => setAddModalMode(null)}
@@ -210,7 +258,7 @@ function AuthenticatedAppLayout() {
           void reloadQueue();
         }}
       />
-    </>
+    </ScreenBannerHost>
   );
 }
 

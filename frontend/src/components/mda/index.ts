@@ -9,6 +9,7 @@ export { BottomSheet } from "./bottom-sheet";
 export { EpisodeRow } from "./episode-row";
 export { FileDropzone } from "./file-dropzone";
 export { Logo } from "./logo";
+export { MiniPlayer } from "./mini-player";
 export { ModalScreen } from "./modal-screen";
 export { PageHeader } from "./page-header";
 export { playbackSpeedOptions, type PlaybackSpeedLabel } from "./playback";

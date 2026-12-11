@@ -346,8 +346,8 @@ Goal:
 
 User steps:
 1. User starts playback from an episode row or from the playlist.
-2. The player becomes visible as persistent UI in the authenticated app.
-3. Playback controls remain usable on both desktop and mobile layouts.
+2. While browsing other authenticated screens (`/subscriptions`, `/audiobooks`, `/settings`), the floating `MiniPlayer` (`-15`, `Play`/`Pause`, `+30`) remains visible when `Use mini player` is enabled (default on), a playable item exists in the queue, and no modal is open.
+3. Playback controls remain usable on both desktop and mobile layouts, and playback errors triggered outside `/home` appear in the screen-level error banner.
 4. User continues browsing while audio plays.
 5. Playback progress is sent to the backend periodically.
 6. If a local download becomes available during active playback, the web player
