@@ -2,10 +2,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "@/test/axe";
+
 import {
   CenterLoadingState,
   ErrorBanner,
   ListLoadingState,
+  NotificationBanner,
   ScreenBannerHost,
   ScreenBannerStack,
   UndoBanner,
@@ -24,16 +27,143 @@ describe("screen state helpers", () => {
     );
 
     const alert = screen.getByRole("alert");
-    expect(alert).toHaveClass("bg-card");
+    expect(alert).toHaveClass(
+      "bg-card",
+      "border-destructive",
+      "text-card-foreground",
+      "rounded-[16px]",
+      "p-4"
+    );
+    expect(alert).not.toHaveClass("text-destructive");
     expect(alert).toHaveTextContent("Failed to update episode");
     expect(alert).toHaveAttribute("aria-atomic", "true");
-    await user.click(screen.getByRole("button", { name: "Retry" }));
+
+    const retryButton = screen.getByRole("button", { name: "Retry" });
+    expect(retryButton).toHaveAttribute("data-variant", "default");
+    expect(retryButton).toHaveClass("bg-primary", "text-primary-foreground");
+    await user.click(retryButton);
     expect(onRetry).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole("button", { name: "Dismiss error" }));
+
+    const closeButton = screen.getByRole("button", { name: "Dismiss error" });
+    expect(closeButton).toHaveClass(
+      "size-11",
+      "rounded-[10px]",
+      "bg-background",
+      "text-primary"
+    );
+    await user.click(closeButton);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("renders undo banner countdown and undo action", async () => {
+  it("stacks action below text on mobile and keeps one row on desktop when action and dismiss are both shown", () => {
+    render(
+      <ErrorBanner onClose={vi.fn()} onRetry={vi.fn()}>
+        Refresh failed
+      </ErrorBanner>
+    );
+
+    const alert = screen.getByRole("alert");
+    const wrapper = alert.firstElementChild;
+    expect(wrapper).toHaveClass(
+      "flex-col",
+      "items-start",
+      "gap-3",
+      "md:flex-row",
+      "md:items-center",
+      "md:gap-4"
+    );
+  });
+
+  it("keeps error banner text and action in a single row when dismiss is omitted", () => {
+    render(<ErrorBanner onRetry={vi.fn()}>Refresh failed</ErrorBanner>);
+
+    const alert = screen.getByRole("alert");
+    const wrapper = alert.firstElementChild;
+    expect(wrapper).toHaveClass("flex-row", "items-center", "gap-4");
+    expect(wrapper).not.toHaveClass("flex-col");
+  });
+
+  it("renders error banner with dismiss only in a single row without an action button", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    render(<ErrorBanner onClose={onClose}>Failed to update proxy</ErrorBanner>);
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveClass("border-destructive", "bg-card", "text-card-foreground");
+    expect(alert.firstElementChild).toHaveClass("flex-row", "items-center", "gap-4");
+    expect(alert.firstElementChild).not.toHaveClass("flex-col");
+    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+
+    const closeButton = screen.getByRole("button", { name: "Dismiss error" });
+    await user.click(closeButton);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders direct NotificationBanner notice with dismiss using default closeLabel, role, and ariaAtomic", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    const { container } = render(
+      <NotificationBanner role="status" ariaAtomic={true} onClose={onClose}>
+        Feed refresh scheduled
+      </NotificationBanner>
+    );
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-atomic", "true");
+    expect(status).toHaveClass("border-border", "bg-card", "text-card-foreground");
+    expect(status.firstElementChild).toHaveClass("flex-row", "items-center", "gap-4");
+
+    const closeButton = screen.getByRole("button", {
+      name: "Dismiss notification",
+    });
+    await user.click(closeButton);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await expectNoA11yViolations(container);
+  });
+
+  it("renders notice NotificationBanner with both action and dismiss using responsive wrap", async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+    const onClose = vi.fn();
+
+    const { container } = render(
+      <NotificationBanner
+        tone="notice"
+        role="status"
+        ariaAtomic={false}
+        onClose={onClose}
+        action={
+          <button type="button" onClick={onAction}>
+            Open
+          </button>
+        }
+      >
+        Episode added
+      </NotificationBanner>
+    );
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-atomic", "false");
+    expect(status).toHaveClass("border-border", "bg-card", "text-card-foreground");
+    expect(status.firstElementChild).toHaveClass(
+      "flex-col",
+      "items-start",
+      "gap-3",
+      "md:flex-row",
+      "md:items-center",
+      "md:gap-4"
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole("button", { name: "Dismiss notification" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await expectNoA11yViolations(container);
+  });
+
+  it("renders notice-style undo banner countdown and undo action", async () => {
     const user = userEvent.setup();
     const onUndo = vi.fn();
 
@@ -43,6 +173,15 @@ describe("screen state helpers", () => {
         message="Removed from playlist."
         onUndo={onUndo}
       />
+    );
+
+    const notice = screen.getByText(/Applying in \d+ sec\./).closest("[data-slot='notification-banner']");
+    expect(notice).toHaveClass(
+      "bg-card",
+      "border-border",
+      "text-card-foreground",
+      "rounded-[16px]",
+      "p-4"
     );
 
     expect(screen.getByText(/Applying in \d+ sec\./)).toBeInTheDocument();
@@ -56,7 +195,9 @@ describe("screen state helpers", () => {
       "true"
     );
 
-    await user.click(screen.getByRole("button", { name: "Undo" }));
+    const undoButton = screen.getByRole("button", { name: "Undo" });
+    expect(undoButton).toHaveAttribute("data-variant", "default");
+    await user.click(undoButton);
     expect(onUndo).toHaveBeenCalledTimes(1);
   });
 

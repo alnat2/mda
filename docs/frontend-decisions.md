@@ -97,14 +97,21 @@ Rules:
 ### Error Text and Status Styling
 
 Decision:
-- all error copy, validation feedback, and operational error states must use the semantic `destructive` font color (`text-destructive`)
+- inline error copy, validation feedback, and operational error text inside forms and cards must use the semantic `destructive` font color (`text-destructive`)
+- floating notification banners (`ErrorBanner` / `UndoBanner`) share a unified `NotificationBanner` structure matching Figma section `notifications` (`1669:19872`) using project semantic tokens:
+  - error banners highlight severity with a 1px `border-destructive` outline on an opaque `bg-card` surface and keep body text in `text-card-foreground`
+  - notice banners use a neutral 1px `border-border` outline on `bg-card` with `text-card-foreground`
+  - primary action buttons (`Retry` / `Undo`) use `primary` / `primary-foreground` (`h-8`, `px-3`, `rounded-[6px]`, `border-border`, `shadow-xs`)
+  - dismiss controls use a `44×44` recessed `bg-background` tile (`rounded-[10px]`, `shadow-sm`) with a `24px` `MultiplicationSignIcon` in `text-primary`
+  - when both action and dismiss are present, mobile stacks the action button under the message (`gap-3`), while desktop (`md:`+) keeps text, action, and dismiss on a single row (`gap-4`)
 
 Reasoning:
-- error states must be immediately recognizable and clearly distinguishable from neutral or muted informational copy
-- relying on the `destructive` design token keeps styling uniform across inputs, forms, cards, banners, and header subtitles
+- inline error states must remain clearly distinguishable from neutral or muted informational copy
+- unifying notification banners eliminates visual drift between `ErrorBanner` and `UndoBanner` while keeping banner copy easy to scan in both light and dark themes
 
 Rules:
-- use `destructive` (`text-destructive`) for any error text, validation error message, banner, or error status indicator
+- use `destructive` (`text-destructive`) for inline validation errors, form errors, and card error status indicators
+- for floating error notification banners, apply `border-destructive` to the 1px banner border with `text-card-foreground` message copy (do not tint the banner surface with `bg-destructive/*` or color the banner copy with `text-destructive`)
 - do not render error states or failure notices using neutral or muted font colors (`text-muted-foreground`)
 
 ### shadcn Skills

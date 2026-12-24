@@ -7,7 +7,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { MultiplicationSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { Button } from "@/components/ui/button";
@@ -71,6 +71,65 @@ function getRemainingSeconds(expiresAt: number, now: number) {
   return Math.max(0, Math.ceil((expiresAt - now) / 1000));
 }
 
+export type NotificationBannerTone = "error" | "notice";
+
+export function NotificationBanner({
+  action,
+  ariaAtomic,
+  children,
+  className,
+  closeLabel = "Dismiss notification",
+  onClose,
+  role,
+  tone = "notice",
+}: {
+  action?: ReactNode;
+  ariaAtomic?: boolean;
+  children: ReactNode;
+  className?: string;
+  closeLabel?: string;
+  onClose?: () => void;
+  role?: "alert" | "status";
+  tone?: NotificationBannerTone;
+}) {
+  return (
+    <div
+      data-slot="notification-banner"
+      role={role}
+      aria-atomic={ariaAtomic}
+      className={cn(
+        "pointer-events-auto flex w-full items-center gap-4 overflow-hidden rounded-[16px] border bg-card p-4 text-sm leading-5 font-medium text-card-foreground shadow-md",
+        tone === "error" ? "border-destructive" : "border-border",
+        className
+      )}
+    >
+      <div
+        className={cn(
+          "flex min-w-0 flex-1",
+          action && onClose
+            ? "flex-col items-start gap-3 md:flex-row md:items-center md:gap-4"
+            : "flex-row items-center gap-4"
+        )}
+      >
+        <div className="min-w-0 flex-1 break-words">{children}</div>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </div>
+      {onClose ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-11 shrink-0 rounded-[10px] border-0 bg-background text-primary shadow-sm hover:bg-background/80 hover:text-primary dark:bg-background dark:hover:bg-background/80 [&_svg]:!size-6"
+          aria-label={closeLabel}
+          onClick={onClose}
+        >
+          <HugeiconsIcon icon={MultiplicationSignIcon} aria-hidden="true" />
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 export function ErrorBanner({
   children,
   className,
@@ -85,41 +144,28 @@ export function ErrorBanner({
   retryLabel?: string;
 }) {
   return (
-    <div
+    <NotificationBanner
+      tone="error"
       role="alert"
-      aria-atomic="true"
-      className={cn(
-        "pointer-events-auto overflow-hidden rounded-md border border-destructive/50 bg-card text-sm leading-5 text-destructive shadow-md",
-        className
-      )}
-    >
-      <div className="flex items-start gap-3 bg-destructive/10 px-3 py-2">
-        <div className="min-w-0 flex-1 break-words">{children}</div>
-        {onRetry ? (
+      ariaAtomic={true}
+      className={className}
+      closeLabel="Dismiss error"
+      onClose={onClose}
+      action={
+        onRetry ? (
           <Button
             type="button"
-            variant="outline"
-            size="sm"
-            className="h-7 shrink-0 border-destructive/40 bg-transparent px-2.5 text-xs font-medium text-destructive hover:bg-destructive/15 hover:text-destructive"
+            variant="default"
+            className="h-8 shrink-0 rounded-[6px] border border-border px-3 text-sm leading-5 font-medium shadow-xs hover:bg-primary/90"
             onClick={onRetry}
           >
             {retryLabel}
           </Button>
-        ) : null}
-        {onClose ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="-mr-1 -my-1 size-7 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
-            aria-label="Dismiss error"
-            onClick={onClose}
-          >
-            <HugeiconsIcon icon={Cancel01Icon} className="size-4" aria-hidden="true" />
-          </Button>
-        ) : null}
-      </div>
-    </div>
+        ) : undefined
+      }
+    >
+      {children}
+    </NotificationBanner>
   );
 }
 
@@ -147,7 +193,19 @@ export function UndoBanner({
   }, []);
 
   return (
-    <div className="pointer-events-auto flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-2.5 text-sm leading-5 text-card-foreground shadow-md backdrop-blur-xs">
+    <NotificationBanner
+      tone="notice"
+      action={
+        <Button
+          variant="default"
+          type="button"
+          className="h-8 shrink-0 rounded-[6px] border border-border px-3 text-sm leading-5 font-medium shadow-xs hover:bg-primary/90"
+          onClick={onUndo}
+        >
+          Undo
+        </Button>
+      }
+    >
       <span
         className="sr-only"
         role="status"
@@ -156,19 +214,10 @@ export function UndoBanner({
       >
         {message} Undo available for {initialRemainingSeconds} seconds.
       </span>
-      <span className="min-w-0 flex-1 break-words font-medium" aria-hidden="true">
+      <span aria-hidden="true">
         {message} Applying in {remainingSeconds} sec.
       </span>
-      <Button
-        variant="default"
-        size="sm"
-        type="button"
-        className="h-8 shrink-0 rounded-md px-3 font-semibold"
-        onClick={onUndo}
-      >
-        Undo
-      </Button>
-    </div>
+    </NotificationBanner>
   );
 }
 
