@@ -40,13 +40,16 @@ const playbackMockState = {
   currentEpisode: null as { id: number; title: string } | null,
   playing: false,
   playbackError: null as string | null,
+  syncError: null as string | null,
   loading: false,
   reloadQueue: vi.fn(),
+  retrySync: vi.fn(),
   retryPlayback: vi.fn(),
   playToggle: vi.fn(),
   seekBackward: vi.fn(),
   seekForward: vi.fn(),
   clearPlaybackError: vi.fn(),
+  clearSyncError: vi.fn(),
 };
 
 vi.mock("@/lib/playback-context", async () => {
@@ -56,16 +59,19 @@ vi.mock("@/lib/playback-context", async () => {
     currentEpisode: typeof playbackMockState.currentEpisode;
     playing: boolean;
     playbackError: string | null;
+    syncError: string | null;
     speedLabel: string;
     loading: boolean;
   } | null>(null);
   const PlaybackDispatchTestContext = createContext<{
     reloadQueue: typeof playbackMockState.reloadQueue;
+    retrySync: typeof playbackMockState.retrySync;
     retryPlayback: typeof playbackMockState.retryPlayback;
     playToggle: typeof playbackMockState.playToggle;
     seekBackward: typeof playbackMockState.seekBackward;
     seekForward: typeof playbackMockState.seekForward;
     clearPlaybackError: typeof playbackMockState.clearPlaybackError;
+    clearSyncError: typeof playbackMockState.clearSyncError;
   } | null>(null);
 
   return {
@@ -76,6 +82,7 @@ vi.mock("@/lib/playback-context", async () => {
           currentEpisode: playbackMockState.currentEpisode,
           playing: playbackMockState.playing,
           playbackError: playbackMockState.playbackError,
+          syncError: playbackMockState.syncError,
           speedLabel: "Speed 1.3x",
           loading: playbackMockState.loading,
         }}
@@ -83,11 +90,13 @@ vi.mock("@/lib/playback-context", async () => {
         <PlaybackDispatchTestContext.Provider
           value={{
             reloadQueue: playbackMockState.reloadQueue,
+            retrySync: playbackMockState.retrySync,
             retryPlayback: playbackMockState.retryPlayback,
             playToggle: playbackMockState.playToggle,
             seekBackward: playbackMockState.seekBackward,
             seekForward: playbackMockState.seekForward,
             clearPlaybackError: playbackMockState.clearPlaybackError,
+            clearSyncError: playbackMockState.clearSyncError,
           }}
         >
           {children}
@@ -123,13 +132,16 @@ describe("App persistent layout navigation", () => {
     playbackMockState.currentEpisode = null;
     playbackMockState.playing = false;
     playbackMockState.playbackError = null;
+    playbackMockState.syncError = null;
     playbackMockState.loading = false;
     playbackMockState.reloadQueue = vi.fn();
+    playbackMockState.retrySync = vi.fn();
     playbackMockState.retryPlayback = vi.fn();
     playbackMockState.playToggle = vi.fn();
     playbackMockState.seekBackward = vi.fn();
     playbackMockState.seekForward = vi.fn();
     playbackMockState.clearPlaybackError = vi.fn();
+    playbackMockState.clearSyncError = vi.fn();
   });
 
   function mockSession(session: AuthSession) {
@@ -271,5 +283,74 @@ describe("App persistent layout navigation", () => {
     await user.click(screen.getByRole("button", { name: "Retry" }));
     expect(playbackMockState.clearPlaybackError).toHaveBeenCalledTimes(1);
     expect(playbackMockState.retryPlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows syncError banner globally, suppresses it while playbackError is active, and retries via retrySync", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, "", "/settings");
+    playbackMockState.currentEpisode = { id: 55, title: "Episode 1" };
+    playbackMockState.syncError =
+      "No connection to server. Playback progress may not be synced.";
+    playbackMockState.playbackError = "Audio source unavailable";
+    mockSession({
+      authenticated: true,
+      user: { id: 1, username: "qa" },
+      setupRequired: false,
+    });
+
+    const { rerender } = render(<App />);
+
+    expect(await screen.findByText("Settings screen content")).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "No connection to server. Playback progress may not be synced."
+      )
+    ).not.toBeInTheDocument();
+
+    playbackMockState.playbackError = null;
+    rerender(<App />);
+
+    expect(
+      await screen.findByText(
+        "No connection to server. Playback progress may not be synced."
+      )
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(playbackMockState.retrySync).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole("button", { name: "Dismiss error" }));
+    expect(playbackMockState.clearSyncError).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows syncError banner on /home and returns after playbackError clears", async () => {
+    window.history.replaceState({}, "", "/home");
+    playbackMockState.currentEpisode = { id: 55, title: "Episode 1" };
+    playbackMockState.syncError =
+      "No connection to server. Playback progress may not be synced.";
+    playbackMockState.playbackError = "Audio source unavailable";
+    mockSession({
+      authenticated: true,
+      user: { id: 1, username: "qa" },
+      setupRequired: false,
+    });
+
+    const { rerender } = render(<App />);
+
+    expect(await screen.findByText("Home screen content")).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "No connection to server. Playback progress may not be synced."
+      )
+    ).not.toBeInTheDocument();
+
+    playbackMockState.playbackError = null;
+    rerender(<App />);
+
+    expect(
+      await screen.findByText(
+        "No connection to server. Playback progress may not be synced."
+      )
+    ).toBeInTheDocument();
   });
 });

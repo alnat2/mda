@@ -10,12 +10,14 @@ export type PlaybackContextType = {
   currentEpisode: QueueEpisode | null;
   playing: boolean;
   playbackError: string | null;
+  syncError: string | null;
   positionSeconds: number;
   durationSeconds: number;
   speedLabel: PlaybackSpeedLabel;
   loading: boolean;
   setSpeedLabel: (label: PlaybackSpeedLabel) => void;
   clearPlaybackError: () => void;
+  clearSyncError: () => void;
   playToggle: () => void;
   playEpisode: (episodeId: number) => void;
   playQueueItem: (item: QueueEpisode) => void;
@@ -24,6 +26,7 @@ export type PlaybackContextType = {
   seekForward: () => void;
   seekBackward: () => void;
   reloadQueue: () => Promise<void>;
+  retrySync: () => Promise<void>;
   retryPlayback?: () => Promise<void>;
   updateQueue: Dispatch<SetStateAction<QueueEpisode[]>>;
 };
@@ -34,6 +37,7 @@ export type PlaybackStateContextType = Omit<
   | "durationSeconds"
   | "setSpeedLabel"
   | "clearPlaybackError"
+  | "clearSyncError"
   | "playToggle"
   | "playEpisode"
   | "playQueueItem"
@@ -42,6 +46,7 @@ export type PlaybackStateContextType = Omit<
   | "seekForward"
   | "seekBackward"
   | "reloadQueue"
+  | "retrySync"
   | "retryPlayback"
   | "updateQueue"
 >;
@@ -55,6 +60,7 @@ export type PlaybackDispatchContextType = Pick<
   PlaybackContextType,
   | "setSpeedLabel"
   | "clearPlaybackError"
+  | "clearSyncError"
   | "playToggle"
   | "playEpisode"
   | "playQueueItem"
@@ -63,6 +69,7 @@ export type PlaybackDispatchContextType = Pick<
   | "seekForward"
   | "seekBackward"
   | "reloadQueue"
+  | "retrySync"
   | "retryPlayback"
   | "updateQueue"
 >;

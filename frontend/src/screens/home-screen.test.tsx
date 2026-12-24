@@ -75,6 +75,7 @@ vi.mock("@/lib/playback-context", () => ({
     currentEpisode,
     loading: false,
     playbackError: null,
+    syncError: null,
     playing: false,
     speedLabel: "Speed 1.3x",
   }),

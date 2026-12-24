@@ -117,6 +117,9 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
   }, [currentEpisodeDuration]);
 
   const {
+    syncError,
+    clearSyncError,
+    retrySync,
     commitPlayback,
     commitCurrentPlayback,
     allowPlaybackProgress,
@@ -317,10 +320,11 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
       currentEpisode,
       playing,
       playbackError,
+      syncError,
       speedLabel,
       loading,
     }),
-    [queue, currentEpisode, playing, playbackError, speedLabel, loading]
+    [queue, currentEpisode, playing, playbackError, syncError, speedLabel, loading]
   );
 
   const progressValue = useMemo(
@@ -335,6 +339,7 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     () => ({
       setSpeedLabel: updateSpeedLabel,
       clearPlaybackError,
+      clearSyncError,
       playToggle,
       playEpisode,
       playQueueItem,
@@ -343,14 +348,17 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
       seekForward,
       seekBackward,
       reloadQueue,
+      retrySync,
       retryPlayback,
       updateQueue: setQueue,
     }),
     [
       reloadQueue,
+      retrySync,
       retryPlayback,
       updateSpeedLabel,
       clearPlaybackError,
+      clearSyncError,
       playToggle,
       playEpisode,
       playQueueItem,

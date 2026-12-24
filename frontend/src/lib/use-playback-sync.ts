@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useState,
   type Dispatch,
   type RefObject,
   type SetStateAction,
@@ -20,6 +21,10 @@ import {
   setAudioPosition,
 } from "./playback-audio";
 import type { QueueEpisode } from "./playback-context-types";
+import {
+  isConnectivityError,
+  PLAYBACK_SYNC_ERROR_MESSAGE,
+} from "./playback-sync-errors";
 import {
   activePlaybackKey,
   isAudiobookQueueItem,
@@ -116,11 +121,68 @@ export function usePlaybackSync({
   }, []);
 
   const queueRequests = useLatestRequest();
+  const probeRequests = useLatestRequest();
   const settingsRequests = useLatestRequest();
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const syncErrorRef = useRef<string | null>(null);
+  const consecutiveConnectivityFailuresRef = useRef(0);
+  const inFlightProbeRef = useRef<Promise<boolean> | null>(null);
+  const flushInFlightRef = useRef<Promise<boolean> | null>(null);
+  const retryInFlightRef = useRef(false);
+  const dirtyPlaybackRef = useRef(
+    new Map<
+      string,
+      { episode: QueueEpisode; positionSeconds: number; didSeek: boolean }
+    >()
+  );
   const completedPlaybackTargetsRef = useRef(new Set<string>());
   const pendingPlaybackWritesRef = useRef(
     new Map<string, Promise<unknown>>()
   );
+
+  const recordSyncSuccess = useCallback(() => {
+    consecutiveConnectivityFailuresRef.current = 0;
+    syncErrorRef.current = null;
+    setSyncError(null);
+  }, []);
+
+  const recordSyncFailure = useCallback(
+    (
+      error: unknown,
+      options: { immediate?: boolean; countErrors?: boolean } = {}
+    ) => {
+      if (options.countErrors === false) {
+        return;
+      }
+      if (!isConnectivityError(error)) {
+        // An HTTP response (e.g. 500/404) breaks a streak of consecutive connectivity failures.
+        if (
+          error &&
+          typeof error === "object" &&
+          (error as { name?: string }).name === "ApiError"
+        ) {
+          consecutiveConnectivityFailuresRef.current = 0;
+        }
+        return;
+      }
+      consecutiveConnectivityFailuresRef.current += 1;
+      if (
+        options.immediate ||
+        consecutiveConnectivityFailuresRef.current >= 2
+      ) {
+        syncErrorRef.current = PLAYBACK_SYNC_ERROR_MESSAGE;
+        setSyncError(PLAYBACK_SYNC_ERROR_MESSAGE);
+      }
+    },
+    []
+  );
+
+  const clearSyncError = useCallback(() => {
+    consecutiveConnectivityFailuresRef.current = 0;
+    syncErrorRef.current = null;
+    setSyncError(null);
+  }, []);
+
   const playbackTargetKey = useCallback((episode: QueueEpisode) => {
     return playbackMediaSourceKey(episode);
   }, []);
@@ -143,6 +205,8 @@ export function usePlaybackSync({
         didSeek?: boolean;
         durationSeconds?: number;
         target?: QueueEpisode;
+        immediateError?: boolean;
+        countErrors?: boolean;
         onError?: (error: unknown) => void;
       } = {}
     ) => {
@@ -170,22 +234,46 @@ export function usePlaybackSync({
           const durationSeconds =
             options.durationSeconds ??
             playbackDurationSeconds(episode, activeMediaDurationRef);
+          const clampedPosition = Math.round(
+            clampPosition(nextPositionSeconds, durationSeconds)
+          );
           const response = await api.playback.update({
             ...(isAudiobook
               ? { audiobookId: mediaID, trackId }
               : { episodeId: mediaID }),
-            positionSeconds: Math.round(
-              clampPosition(nextPositionSeconds, durationSeconds)
-            ),
+            positionSeconds: clampedPosition,
             durationSeconds: Math.round(durationSeconds),
             completed,
             didSeek: options.didSeek ?? false,
             clientUpdatedAt: new Date().toISOString(),
           });
+          dirtyPlaybackRef.current.delete(targetKey);
+          recordSyncSuccess();
           return response;
         } catch (error) {
+          if (!completed && options.countErrors !== false) {
+            if (isConnectivityError(error)) {
+              dirtyPlaybackRef.current.set(targetKey, {
+                episode,
+                positionSeconds: nextPositionSeconds,
+                didSeek: options.didSeek ?? false,
+              });
+            } else if (
+              error &&
+              typeof error === "object" &&
+              (error as { name?: string }).name === "ApiError" &&
+              ((error as { status?: number }).status === 400 ||
+                (error as { status?: number }).status === 404)
+            ) {
+              dirtyPlaybackRef.current.delete(targetKey);
+            }
+          }
+          recordSyncFailure(error, {
+            immediate:
+              options.immediateError ?? Boolean(completed || options.didSeek),
+            countErrors: options.countErrors ?? true,
+          });
           options.onError?.(error);
-          // Silently fail for background sync.
           return null;
         }
       })();
@@ -201,6 +289,8 @@ export function usePlaybackSync({
       activeMediaDurationRef,
       currentEpisodeRef,
       playbackTargetKey,
+      recordSyncFailure,
+      recordSyncSuccess,
     ]
   );
 
@@ -287,7 +377,11 @@ export function usePlaybackSync({
         writePlaybackState(queueItemKey(episode), localPlayback);
       }
 
-      void commitPlayback(audio.currentTime);
+      if (options.beacon) {
+        void commitPlayback(audio.currentTime, { countErrors: false });
+      } else {
+        void commitPlayback(audio.currentTime, { immediateError: true });
+      }
     },
     [
       audioRef,
@@ -299,10 +393,11 @@ export function usePlaybackSync({
   );
 
   const commitActivePlayback = useCallback(
-    async (episode: QueueEpisode) => {
-      const isAudiobook = isAudiobookQueueItem(episode);
+    async (episode: QueueEpisode | number) => {
       try {
-        if (isAudiobook) {
+        if (typeof episode === "number") {
+          await api.playback.setActive(episode);
+        } else if (isAudiobookQueueItem(episode)) {
           await api.playback.setActive({
             audiobookId: episode.audiobookId ?? episode.id,
             trackId:
@@ -312,11 +407,13 @@ export function usePlaybackSync({
         } else {
           await api.playback.setActive(episode.id);
         }
+        recordSyncSuccess();
       } catch (error) {
         console.error("Failed to update active playback", error);
+        recordSyncFailure(error, { immediate: true });
       }
     },
-    []
+    [recordSyncFailure, recordSyncSuccess]
   );
 
   const refreshPlaybackState = useCallback(
@@ -368,6 +465,18 @@ export function usePlaybackSync({
           return episode;
         }
 
+        const hadSyncError = syncErrorRef.current !== null;
+        const currentBeforeApply = currentEpisodeRef.current;
+        const isCurrentTarget =
+          currentBeforeApply !== null &&
+          queueItemKey(currentBeforeApply) === queueItemKey(episode) &&
+          (audiobook ? currentBeforeApply.trackId === trackId : true);
+        recordSyncSuccess();
+        // Avoid silently jumping the currently loaded item to a diverged server position on reconnect.
+        if (hadSyncError && isCurrentTarget) {
+          return episode;
+        }
+
         const nextPlayback = response.playback;
         const shouldApply =
           options.applyEvenIfNotNewer ||
@@ -412,7 +521,10 @@ export function usePlaybackSync({
         }
 
         return { ...episode, playback: nextPlayback };
-      } catch {
+      } catch (error) {
+        if (isMountedRef.current && (!options.isActive || options.isActive())) {
+          recordSyncFailure(error, { immediate: true });
+        }
         return episode;
       }
     },
@@ -421,6 +533,9 @@ export function usePlaybackSync({
       audioRef,
       currentEpisodeRef,
       playbackTargetKey,
+      playingRef,
+      recordSyncFailure,
+      recordSyncSuccess,
       setPositionSeconds,
       sourcePrimedRef,
       sourceReadyRef,
@@ -450,6 +565,100 @@ export function usePlaybackSync({
     }
   }, [setAudiobookSpeedLabel, setSpeedLabel, settingsRequests]);
 
+  const probeConnection = useCallback(
+    async (options: { clearOnSuccess?: boolean } = {}): Promise<boolean> => {
+      if (inFlightProbeRef.current) {
+        return inFlightProbeRef.current;
+      }
+
+      const requestGeneration = probeRequests.beginRequest();
+      let settled = false;
+      const probe = (async () => {
+        try {
+          await api.playback.queue();
+          if (
+            !isMountedRef.current ||
+            !probeRequests.isLatestRequest(requestGeneration)
+          ) {
+            return false;
+          }
+          if (options.clearOnSuccess !== false) {
+            recordSyncSuccess();
+          }
+          return true;
+        } catch (error) {
+          console.error("Failed to probe playback connection", error);
+          if (
+            isMountedRef.current &&
+            probeRequests.isLatestRequest(requestGeneration)
+          ) {
+            recordSyncFailure(error, { immediate: true });
+          }
+          return false;
+        } finally {
+          settled = true;
+          if (probeRequests.isLatestRequest(requestGeneration)) {
+            inFlightProbeRef.current = null;
+          }
+        }
+      })();
+
+      if (!settled) {
+        inFlightProbeRef.current = probe;
+      }
+      return probe;
+    },
+    [probeRequests, recordSyncFailure, recordSyncSuccess]
+  );
+
+  const flushDirtyPlayback = useCallback(
+    async (options: { excludeKey?: string } = {}): Promise<boolean> => {
+      if (dirtyPlaybackRef.current.size === 0) {
+        return true;
+      }
+      if (flushInFlightRef.current) {
+        return flushInFlightRef.current;
+      }
+
+      const entries = Array.from(dirtyPlaybackRef.current.entries()).filter(
+        ([key]) => key !== options.excludeKey
+      );
+      if (entries.length === 0) {
+        return true;
+      }
+
+      let settled = false;
+      const flush = (async () => {
+        try {
+          let allSaved = true;
+          for (const [, dirty] of entries) {
+            if (!isMountedRef.current) {
+              return false;
+            }
+            const saved = await commitPlayback(dirty.positionSeconds, {
+              didSeek: dirty.didSeek,
+              target: dirty.episode,
+              immediateError: true,
+            });
+            if (saved === null) {
+              allSaved = false;
+            }
+          }
+          return allSaved;
+        } finally {
+          settled = true;
+          flushInFlightRef.current = null;
+        }
+      })();
+
+      if (!settled) {
+        flushInFlightRef.current = flush;
+      }
+      return flush;
+    },
+    [commitPlayback]
+  );
+
   const loadQueue = useCallback(async (options: {
     apply?: boolean;
     preserveActiveItemKey?: boolean;
@@ -463,14 +672,24 @@ export function usePlaybackSync({
       if (!queueRequests.isLatestRequest(requestGeneration) ||
           selectionGenerationRef.current !== selectionGeneration ||
           (options.shouldApply && !options.shouldApply())) return null;
+      recordSyncSuccess();
       if (options.apply !== false) {
         if (options.preserveActiveItemKey && currentEpisodeRef.current) {
-          const activeKey = queueItemKey(currentEpisodeRef.current);
-          setQueue((current) => response.queue.map((item) =>
-            queueItemKey(item) === activeKey
-              ? current.find((candidate) => queueItemKey(candidate) === activeKey) ?? item
-              : item
-          ));
+          const active = currentEpisodeRef.current;
+          const activeKey = queueItemKey(active);
+          setQueue((current) => {
+            const preserved =
+              current.find((candidate) => queueItemKey(candidate) === activeKey) ??
+              active;
+            const mapped = response.queue.map((item) =>
+              queueItemKey(item) === activeKey ? preserved : item
+            );
+            const hasActive = mapped.some(
+              (item) => queueItemKey(item) === activeKey
+            );
+            return hasActive ? mapped : [preserved, ...mapped];
+          });
+          setActiveItemKey(activeKey);
         } else {
           setQueue(response.queue);
           const nextActiveItemKey = activePlaybackKey(response.activePlayback);
@@ -482,16 +701,85 @@ export function usePlaybackSync({
       return response;
     } catch (error) {
       console.error("Failed to load playback queue", error);
+      if (
+        isMountedRef.current &&
+        queueRequests.isLatestRequest(requestGeneration) &&
+        selectionGenerationRef.current === selectionGeneration &&
+        (!options.shouldApply || options.shouldApply())
+      ) {
+        recordSyncFailure(error, { immediate: true });
+      }
       return null;
     } finally {
       if (queueRequests.isLatestRequest(requestGeneration)) setLoading(false);
     }
-  }, [currentEpisodeRef, queueRequests, queueRevisionRef, selectionGenerationRef,
-    setActiveItemKey, setLoading, setQueue]);
+  }, [currentEpisodeRef, queueRequests, queueRevisionRef, recordSyncFailure,
+    recordSyncSuccess, selectionGenerationRef, setActiveItemKey, setLoading, setQueue]);
 
   const reloadQueue = useCallback(async () => {
     await loadQueue();
   }, [loadQueue]);
+
+  const retrySync = useCallback(async () => {
+    if (retryInFlightRef.current) {
+      return;
+    }
+    retryInFlightRef.current = true;
+    try {
+      const audio = audioRef.current;
+      const isActivelyPlaying =
+        playingRef.current || (audio !== null && !audio.paused);
+      if (isActivelyPlaying) {
+        const reachable = await probeConnection({ clearOnSuccess: false });
+        if (!reachable || !isMountedRef.current) {
+          return;
+        }
+        const current = currentEpisodeRef.current;
+        const currentTargetKey = current
+          ? playbackTargetKey(current)
+          : undefined;
+        if (audio && current) {
+          const saved = await commitPlayback(audio.currentTime, {
+            immediateError: true,
+          });
+          if (saved === null || !isMountedRef.current) {
+            return;
+          }
+        }
+        const flushed = await flushDirtyPlayback({
+          excludeKey: currentTargetKey,
+        });
+        if (!flushed || !isMountedRef.current) {
+          return;
+        }
+        await loadQueue({ preserveActiveItemKey: true });
+      } else {
+        if (dirtyPlaybackRef.current.size > 0) {
+          const reachable = await probeConnection({ clearOnSuccess: false });
+          if (!reachable || !isMountedRef.current) {
+            return;
+          }
+          const flushed = await flushDirtyPlayback();
+          if (!flushed || !isMountedRef.current) {
+            return;
+          }
+        }
+        await reloadQueue();
+      }
+    } finally {
+      retryInFlightRef.current = false;
+    }
+  }, [
+    audioRef,
+    commitPlayback,
+    currentEpisodeRef,
+    flushDirtyPlayback,
+    loadQueue,
+    playbackTargetKey,
+    playingRef,
+    probeConnection,
+    reloadQueue,
+  ]);
 
   useEffect(() => {
     const syncVisiblePlaybackState = (event: Event) => {
@@ -512,6 +800,17 @@ export function usePlaybackSync({
         });
 
         if (playingRef.current) {
+          void probeConnection();
+          return;
+        }
+
+        if (dirtyPlaybackRef.current.size > 0) {
+          void (async () => {
+            const flushed = await flushDirtyPlayback();
+            if (flushed && isMountedRef.current) {
+              await loadQueue();
+            }
+          })();
           return;
         }
 
@@ -534,7 +833,7 @@ export function usePlaybackSync({
       window.removeEventListener("online", syncVisiblePlaybackState);
       document.removeEventListener("visibilitychange", syncVisiblePlaybackState);
     };
-  }, [loadPlaybackSettings, loadQueue, playingRef]);
+  }, [flushDirtyPlayback, loadPlaybackSettings, loadQueue, playingRef, probeConnection]);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -582,6 +881,9 @@ export function usePlaybackSync({
   }, [audioRef, commitCurrentPlayback, playingRef]);
 
   return {
+    syncError,
+    clearSyncError,
+    retrySync,
     commitPlayback,
     commitCurrentPlayback,
     allowPlaybackProgress,

@@ -62,17 +62,20 @@ vi.mock("@/lib/playback-context", async () => {
   const { createContext, useContext } = await import("react");
   const PlaybackDispatchTestContext = createContext<{
     reloadQueue: typeof reloadQueueMock;
+    retrySync: () => Promise<void>;
     retryPlayback: typeof retryPlaybackMock;
     playToggle: typeof playToggleMock;
     seekBackward: typeof seekBackwardMock;
     seekForward: typeof seekForwardMock;
     clearPlaybackError: typeof clearPlaybackErrorMock;
+    clearSyncError: () => void;
   } | null>(null);
   const PlaybackStateTestContext = createContext<{
     queue: [];
     currentEpisode: null;
     playing: boolean;
     playbackError: string | null;
+    syncError: string | null;
     speedLabel: "Speed 1.3x";
     loading: boolean;
   } | null>(null);
@@ -85,6 +88,7 @@ vi.mock("@/lib/playback-context", async () => {
           currentEpisode: null,
           playing: false,
           playbackError: null,
+          syncError: null,
           speedLabel: "Speed 1.3x",
           loading: false,
         }}
@@ -92,11 +96,13 @@ vi.mock("@/lib/playback-context", async () => {
         <PlaybackDispatchTestContext.Provider
           value={{
             reloadQueue: reloadQueueMock,
+            retrySync: vi.fn().mockResolvedValue(undefined),
             retryPlayback: retryPlaybackMock,
             playToggle: playToggleMock,
             seekBackward: seekBackwardMock,
             seekForward: seekForwardMock,
             clearPlaybackError: clearPlaybackErrorMock,
+            clearSyncError: vi.fn(),
           }}
         >
           {playbackProviderMock(props)}

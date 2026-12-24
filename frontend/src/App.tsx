@@ -171,14 +171,17 @@ function AuthenticatedAppLayout() {
   const [addModalMode, setAddModalMode] = useState<AddPodcastModalMode>(null);
   const [miniPlayerEnabled] = useMiniPlayerEnabled();
   const hasOpenModal = useHasOpenModal();
-  const { currentEpisode, loading, playing, playbackError } = usePlaybackState();
+  const { currentEpisode, loading, playing, playbackError, syncError } =
+    usePlaybackState();
   const {
     reloadQueue,
+    retrySync,
     retryPlayback,
     playToggle,
     seekBackward,
     seekForward,
     clearPlaybackError,
+    clearSyncError,
   } = usePlaybackDispatch();
 
   const setOnAddPodcast = useCallback((handler: (() => void) | undefined) => {
@@ -224,8 +227,28 @@ function AuthenticatedAppLayout() {
       </ErrorBanner>
     ) : null;
 
+  const syncBanner =
+    syncError && !playbackError ? (
+      <ErrorBanner
+        onClose={clearSyncError}
+        onRetry={() => {
+          void retrySync();
+        }}
+      >
+        {syncError}
+      </ErrorBanner>
+    ) : null;
+
+  const globalBanners =
+    playbackBanner || syncBanner ? (
+      <>
+        {playbackBanner}
+        {syncBanner}
+      </>
+    ) : null;
+
   return (
-    <ScreenBannerHost banners={playbackBanner}>
+    <ScreenBannerHost banners={globalBanners}>
       <AppShell
         activeNavItem={activeNavItem}
         className={isSubscriptions ? "px-0 md:px-6 xl:px-20" : undefined}

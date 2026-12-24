@@ -1490,7 +1490,9 @@ describe("PlaybackProvider", () => {
     });
     document.dispatchEvent(new Event("visibilitychange"));
 
-    expect(queueSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(queueSpy).toHaveBeenCalledTimes(2);
+    });
     expect(screen.getByTestId("current-title")).toHaveTextContent(
       "First queued episode"
     );

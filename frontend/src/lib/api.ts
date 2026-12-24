@@ -1,3 +1,5 @@
+import { withPlaybackSyncTimeout } from "./playback-sync-errors";
+
 export type ApiErrorBody = {
   error: {
     code: string;
@@ -351,48 +353,80 @@ export const api = {
       }),
   },
   playback: {
-    queue: () =>
-      apiRequest<PlaybackQueueResponse>("/api/playback/queue"),
-    setActive: (target: number | { episodeId?: number; audiobookId?: number; trackId?: number }) => {
+    queue: (options?: { signal?: AbortSignal }) =>
+      withPlaybackSyncTimeout(
+        (signal) =>
+          apiRequest<PlaybackQueueResponse>("/api/playback/queue", { signal }),
+        options
+      ),
+    setActive: (
+      target:
+        | number
+        | { episodeId?: number; audiobookId?: number; trackId?: number },
+      options?: { signal?: AbortSignal }
+    ) => {
       const body = typeof target === "number" ? { episodeId: target } : target;
-      return apiRequest<{ activePlayback: ActivePlaybackState }>(
-        "/api/playback/active",
-        {
-          method: "PUT",
-          body,
-        }
+      return withPlaybackSyncTimeout(
+        (signal) =>
+          apiRequest<{ activePlayback: ActivePlaybackState }>(
+            "/api/playback/active",
+            {
+              method: "PUT",
+              body,
+              signal,
+            }
+          ),
+        options
       );
     },
-    get: (target: { episodeId: number } | { audiobookId: number; trackId?: number }) =>
-      apiRequest<{ playback: PlaybackState | null }>(
-        `/api/playback?${new URLSearchParams(
-          "episodeId" in target
-            ? { episodeId: String(target.episodeId) }
-            : {
-                audiobookId: String(target.audiobookId),
-                ...(target.trackId ? { trackId: String(target.trackId) } : {}),
-              }
-        )}`
+    get: (
+      target:
+        | { episodeId: number }
+        | { audiobookId: number; trackId?: number },
+      options?: { signal?: AbortSignal }
+    ) =>
+      withPlaybackSyncTimeout(
+        (signal) =>
+          apiRequest<{ playback: PlaybackState | null }>(
+            `/api/playback?${new URLSearchParams(
+              "episodeId" in target
+                ? { episodeId: String(target.episodeId) }
+                : {
+                    audiobookId: String(target.audiobookId),
+                    ...(target.trackId ? { trackId: String(target.trackId) } : {}),
+                  }
+            )}`,
+            { signal }
+          ),
+        options
       ),
-    update: (payload: {
-      episodeId?: number;
-      audiobookId?: number;
-      trackId?: number;
-      positionSeconds: number;
-      durationSeconds?: number;
-      completed?: boolean;
-      didSeek?: boolean;
-      clientUpdatedAt?: string;
-    }) =>
-      apiRequest<PlaybackUpdateResponse>("/api/playback", {
-        method: "POST",
-        body: {
-          durationSeconds: 0,
-          completed: false,
-          didSeek: false,
-          ...payload,
-        },
-      }),
+    update: (
+      payload: {
+        episodeId?: number;
+        audiobookId?: number;
+        trackId?: number;
+        positionSeconds: number;
+        durationSeconds?: number;
+        completed?: boolean;
+        didSeek?: boolean;
+        clientUpdatedAt?: string;
+      },
+      options?: { signal?: AbortSignal }
+    ) =>
+      withPlaybackSyncTimeout(
+        (signal) =>
+          apiRequest<PlaybackUpdateResponse>("/api/playback", {
+            method: "POST",
+            body: {
+              durationSeconds: 0,
+              completed: false,
+              didSeek: false,
+              ...payload,
+            },
+            signal,
+          }),
+        options
+      ),
   },
   audiobooks: {
     list: (signal?: AbortSignal) =>

@@ -29,6 +29,7 @@ import {
   setAudioPosition,
 } from "./playback-audio";
 import type { QueueEpisode } from "./playback-context-types";
+import { isConnectivityError } from "./playback-sync-errors";
 import { createPrefetchController } from "./audio-prefetch";
 import {
   isAudiobookQueueItem,
@@ -45,6 +46,8 @@ type CommitPlayback = (
     didSeek?: boolean;
     durationSeconds?: number;
     target?: QueueEpisode;
+    immediateError?: boolean;
+    countErrors?: boolean;
     onError?: (error: unknown) => void;
   }
 ) => Promise<PlaybackUpdateResponse | null>;
@@ -88,7 +91,7 @@ type UsePlaybackAudioOptions = {
   commitPlayback: CommitPlayback;
   commitCurrentPlayback: (options?: { beacon?: boolean }) => void;
   allowPlaybackProgress: (episode: QueueEpisode) => void;
-  commitActivePlayback: (episode: QueueEpisode) => Promise<void>;
+  commitActivePlayback: (episode: QueueEpisode | number) => Promise<void>;
   refreshPlaybackState: (
     episode: QueueEpisode,
     options?: {
@@ -1070,7 +1073,8 @@ export function usePlaybackAudio({
         target: finishedEpisode,
 
         onError: (error) => {
-          transportFailure = error instanceof TypeError ||
+          transportFailure =
+            isConnectivityError(error) ||
             (error instanceof DOMException && error.name === "AbortError");
         },
       })
@@ -1788,7 +1792,7 @@ export function usePlaybackAudio({
           currentEpisodeRef.current = activeItem;
           void commitActivePlayback(activeItem);
         } else {
-          void api.playback.setActive(episodeId);
+          void commitActivePlayback(episodeId);
         }
         const audio = audioRef.current;
         if (!audio) {
@@ -1986,20 +1990,43 @@ export function usePlaybackAudio({
         return;
       }
       if (track.isListened) {
-        await api.playback.update({
-          audiobookId,
-          trackId: track.id,
-          positionSeconds: 0,
-          durationSeconds: track.duration,
-          completed: false,
+        await commitPlayback(0, {
           didSeek: true,
-          clientUpdatedAt: new Date().toISOString(),
+          durationSeconds: track.duration,
+          target: {
+            ...queuedBook,
+            trackId: track.id,
+            trackNumber: track.trackNumber,
+            duration: track.duration,
+            audioUrl: `/api/audiobooks/${audiobookId}/tracks/${track.id}/audio`,
+            isListened: false,
+            playback: {
+              audiobookId,
+              trackId: track.id,
+              positionSeconds: 0,
+              lastUpdated,
+            },
+          },
+          immediateError: true,
         });
       }
       if (sourceGenerationRef.current !== currentGen) {
         return;
       }
-      await api.playback.setActive({ audiobookId, trackId: track.id });
+      await commitActivePlayback({
+        ...queuedBook,
+        trackId: track.id,
+        trackNumber: track.trackNumber,
+        duration: track.duration,
+        audioUrl: `/api/audiobooks/${audiobookId}/tracks/${track.id}/audio`,
+        isListened: false,
+        playback: {
+          audiobookId,
+          trackId: track.id,
+          positionSeconds: initialPosition,
+          lastUpdated,
+        },
+      });
       if (sourceGenerationRef.current !== currentGen) {
         return;
       }
@@ -2071,6 +2098,8 @@ export function usePlaybackAudio({
     [
       allowPlaybackProgress,
       audioRef,
+      commitActivePlayback,
+      commitPlayback,
       prepareSourceSwitch,
       queue,
       setActiveItemKey,
