@@ -39,8 +39,13 @@ export function clampPosition(
   positionSeconds: number,
   durationSeconds?: number | null
 ) {
-  const nonNegativePosition = Math.max(0, positionSeconds);
-  if (!durationSeconds) {
+  const safePosition = Number.isFinite(positionSeconds) ? positionSeconds : 0;
+  const nonNegativePosition = Math.max(0, safePosition);
+  if (
+    !durationSeconds ||
+    !Number.isFinite(durationSeconds) ||
+    durationSeconds <= 0
+  ) {
     return nonNegativePosition;
   }
   return Math.min(durationSeconds, nonNegativePosition);
@@ -125,24 +130,45 @@ export function setAudioPosition(
   }
 }
 
-export function reloadAudioSourceAtPosition(
+const SEEK_EPSILON_SECONDS = 0.5;
+const SEEK_READY_FALLBACK_TIMEOUT_MS = 12_000;
+
+function waitForPositionedReadiness(
   audio: HTMLAudioElement,
   positionSeconds: number,
   setPositionSeconds: (positionSeconds: number) => void,
   onReady: () => void,
-  onFailure: () => void
+  onFailure: () => void,
+  options: {
+    isValid?: () => boolean;
+    failOnSeekError?: boolean;
+  } = {}
 ) {
   let settled = false;
-  let positionApplied = false;
+  let positionAttempted = false;
+  let awaitingSeek = false;
+  let canPlayAfterSeek = false;
+  let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearFallbackTimer = () => {
+    if (fallbackTimer !== null) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+  };
 
   const cleanup = () => {
-    audio.removeEventListener("loadedmetadata", applyPosition);
+    clearFallbackTimer();
+    audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
     audio.removeEventListener("canplay", handleCanPlay);
     audio.removeEventListener("seeked", handleSeeked);
     audio.removeEventListener("error", handleError);
   };
 
   const cancel = () => {
+    if (settled) {
+      return;
+    }
     settled = true;
     cleanup();
   };
@@ -165,49 +191,179 @@ export function reloadAudioSourceAtPosition(
     onFailure();
   };
 
-  function applyPosition() {
-    if (settled || audio.readyState < HTMLMediaElement.HAVE_METADATA) {
+  const ensureValid = () => {
+    if (options.isValid && !options.isValid()) {
+      cancel();
+      return false;
+    }
+    return true;
+  };
+
+  const armFallbackTimer = () => {
+    if (fallbackTimer !== null || settled) {
       return;
     }
-    positionApplied = setAudioPosition(audio, positionSeconds);
-    setPositionSeconds(positionApplied ? positionSeconds : 0);
+    fallbackTimer = setTimeout(() => {
+      fallbackTimer = null;
+      if (settled) {
+        return;
+      }
+      if (!ensureValid()) {
+        return;
+      }
+      awaitingSeek = false;
+      finish();
+    }, SEEK_READY_FALLBACK_TIMEOUT_MS);
+  };
+
+  const tryFinish = () => {
+    if (settled || !ensureValid()) {
+      return;
+    }
+    if (!positionAttempted || awaitingSeek || audio.seeking) {
+      return;
+    }
+    if (
+      canPlayAfterSeek ||
+      audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
+    ) {
+      finish();
+    }
+  };
+
+  const applyPosition = () => {
+    if (settled || positionAttempted) {
+      return;
+    }
+    if (!ensureValid()) {
+      return;
+    }
+    if (audio.readyState < HTMLMediaElement.HAVE_METADATA) {
+      return;
+    }
+
+    const target = clampPosition(
+      positionSeconds,
+      readAudioDuration(audio) || undefined
+    );
+    const needsSeek =
+      Math.abs(audio.currentTime - target) > SEEK_EPSILON_SECONDS;
+    positionAttempted = true;
+
+    if (!needsSeek) {
+      awaitingSeek = false;
+      setPositionSeconds(target);
+      return;
+    }
+
+    const positionApplied = setAudioPosition(audio, target);
+    if (!positionApplied) {
+      awaitingSeek = false;
+      setPositionSeconds(0);
+      if (options.failOnSeekError) {
+        fail();
+      }
+      return;
+    }
+
+    setPositionSeconds(target);
+    awaitingSeek =
+      Boolean(audio.seeking) ||
+      Math.abs(audio.currentTime - target) > SEEK_EPSILON_SECONDS;
+    if (awaitingSeek) {
+      canPlayAfterSeek = false;
+      if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+        armFallbackTimer();
+      }
+    }
+  };
+
+  function handleLoadedMetadata() {
+    applyPosition();
+    tryFinish();
   }
 
   function handleCanPlay() {
-    applyPosition();
-    if (positionApplied) {
-      finish();
-    } else {
-      fail();
+    if (settled || !ensureValid()) {
+      return;
     }
+    if (!positionAttempted) {
+      applyPosition();
+    }
+    if (settled) {
+      return;
+    }
+    if (awaitingSeek || audio.seeking) {
+      if (positionAttempted) {
+        armFallbackTimer();
+      }
+      return;
+    }
+    canPlayAfterSeek = true;
+    tryFinish();
   }
 
   function handleSeeked() {
-    if (positionApplied) {
-      finish();
+    if (settled || !ensureValid()) {
+      return;
     }
+    if (awaitingSeek) {
+      awaitingSeek = false;
+    }
+    tryFinish();
   }
 
   function handleError() {
+    if (settled || !ensureValid()) {
+      return;
+    }
     fail();
   }
 
-  audio.addEventListener("loadedmetadata", applyPosition);
-  audio.addEventListener("canplay", handleCanPlay);
-  audio.addEventListener("seeked", handleSeeked);
-  audio.addEventListener("error", handleError);
+  const attach = () => {
+    if (settled) {
+      return;
+    }
+    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    audio.addEventListener("canplay", handleCanPlay);
+    audio.addEventListener("seeked", handleSeeked);
+    audio.addEventListener("error", handleError);
+  };
+
+  const checkCurrentState = () => {
+    applyPosition();
+    tryFinish();
+  };
+
+  return { attach, cancel, checkCurrentState };
+}
+
+export function reloadAudioSourceAtPosition(
+  audio: HTMLAudioElement,
+  positionSeconds: number,
+  setPositionSeconds: (positionSeconds: number) => void,
+  onReady: () => void,
+  onFailure: () => void
+) {
+  const coordinator = waitForPositionedReadiness(
+    audio,
+    positionSeconds,
+    setPositionSeconds,
+    onReady,
+    onFailure,
+    { failOnSeekError: true }
+  );
+
+  coordinator.attach();
   audio.load();
 
   if (audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
     queueMicrotask(() => {
-      applyPosition();
-      if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
-        finish();
-      }
+      coordinator.checkCurrentState();
     });
   }
 
-  return cancel;
+  return coordinator.cancel;
 }
 
 export function primeAudioSource(
@@ -226,47 +382,18 @@ export function primeAudioSource(
   const sourceChanged = !audio.src.includes(targetSrc);
   const hasError = audio.error !== null;
   const needsLoad = sourceChanged || hasError || Boolean(forceReload);
-  let settled = false;
 
-  const cleanup = () => {
-    audio.removeEventListener("loadedmetadata", applyPosition);
-    audio.removeEventListener("canplay", applyPosition);
-    audio.removeEventListener("error", handleError);
-  };
-
-  const cancel = () => {
-    if (settled) return;
-    settled = true;
-    cleanup();
-  };
-
-  const handleError = () => {
-    if (settled) return;
-    settled = true;
-    cleanup();
-    if (isActive && !isActive()) {
-      return;
+  const coordinator = waitForPositionedReadiness(
+    audio,
+    positionSeconds,
+    setPositionSeconds,
+    onReady,
+    onFailure,
+    {
+      isValid: () =>
+        (!isActive || isActive()) && audio.src.includes(targetSrc),
     }
-    onFailure();
-  };
-
-  const applyPosition = () => {
-    if (settled) return;
-    if (isActive && !isActive()) {
-      cancel();
-      return;
-    }
-    if (!audio.src.includes(targetSrc)) {
-      cancel();
-      return;
-    }
-
-    settled = true;
-    cleanup();
-    const positionApplied = setAudioPosition(audio, positionSeconds);
-    setPositionSeconds(positionApplied ? positionSeconds : 0);
-    onReady();
-  };
+  );
 
   if (needsLoad) {
     if (sourceChanged || forceReload) {
@@ -275,21 +402,16 @@ export function primeAudioSource(
     audio.load();
     markPrimed();
     applyPlaybackRate(audio, speedLabel);
-    audio.addEventListener("loadedmetadata", applyPosition);
-    audio.addEventListener("canplay", applyPosition);
-    audio.addEventListener("error", handleError);
-    return cancel;
+    coordinator.attach();
+    return coordinator.cancel;
   }
 
   applyPlaybackRate(audio, speedLabel);
+  coordinator.attach();
 
   if (audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
-    applyPosition();
-    return cancel;
+    coordinator.checkCurrentState();
   }
 
-  audio.addEventListener("loadedmetadata", applyPosition);
-  audio.addEventListener("canplay", applyPosition);
-  audio.addEventListener("error", handleError);
-  return cancel;
+  return coordinator.cancel;
 }

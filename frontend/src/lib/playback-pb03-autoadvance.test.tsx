@@ -469,10 +469,13 @@ describe("PB-03 Auto-advance retry", () => {
     await act(async () => { audio.emit("ended"); });
     await waitFor(() => expect(screen.getByTestId("episode")).toHaveTextContent("2"));
     
-    audio.readyState = 1;
-    await act(async () => { audio.emit("loadedmetadata"); });
+    await act(async () => {
+      audio.readyState = 1;
+      audio.emit("loadedmetadata");
+      audio.emit("canplay");
+    });
     vi.useFakeTimers();
-    
+
     await act(async () => { attempt1.reject(new DOMException("NotSupportedError", "NotSupportedError")); });
     expect(audio.listenerCount("canplay")).toBe(1);
     const [retryListener] = audio.listenersFor("canplay");
@@ -555,8 +558,11 @@ describe("PB-03 Auto-advance retry", () => {
     await act(async () => { audio.emit("ended"); });
     await waitFor(() => expect(audio.src).toContain("/tracks/2/audio"));
     expect(calls).toBe(1);
-    audio.readyState = 1;
-    await act(async () => { audio.emit("loadedmetadata"); });
+    await act(async () => {
+      audio.readyState = 1;
+      audio.emit("loadedmetadata");
+      audio.emit("canplay");
+    });
     await act(async () => { firstPlay.reject(new DOMException("unsupported", "NotSupportedError")); });
     const [oldRetry] = audio.listenersFor("canplay");
     expect(oldRetry).toBeDefined();
@@ -580,8 +586,11 @@ describe("PB-03 Auto-advance retry", () => {
 
     await act(async () => { audio.emit("ended"); });
     await waitFor(() => expect(audio.src).toContain("/tracks/2/audio"));
-    audio.readyState = 1;
-    await act(async () => { audio.emit("loadedmetadata"); });
+    await act(async () => {
+      audio.readyState = 1;
+      audio.emit("loadedmetadata");
+      audio.emit("canplay");
+    });
     await act(async () => { pendingPlay.reject(new DOMException("unsupported", "NotSupportedError")); });
     expect(audio.listenerCount("canplay")).toBe(1);
 

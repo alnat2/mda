@@ -625,6 +625,13 @@ describe("PlaybackProvider", () => {
 
     await waitFor(() => {
       expect(audio.currentTime).toBe(42);
+    });
+    expect(audio.playImpl).not.toHaveBeenCalled();
+
+    audio.readyState = 4;
+    audio.emit("canplay");
+
+    await waitFor(() => {
       expect(audio.playImpl).toHaveBeenCalledTimes(1);
     });
   });
@@ -3356,7 +3363,7 @@ describe("PlaybackProvider", () => {
 
     const audio = FakeAudio.first;
     audio.duration = 103;
-    audio.emit("loadedmetadata");
+    await emitAudioReady(audio);
 
     await waitFor(() =>
       expect(screen.getByTestId("duration")).toHaveTextContent("103")
@@ -3892,7 +3899,7 @@ describe("PlaybackProvider", () => {
     await user.click(screen.getByRole("button", { name: "Play Chapter 2" }));
     const audio = FakeAudio.first;
     audio.duration = 500;
-    audio.emit("loadedmetadata");
+    await emitAudioReady(audio);
 
     await waitFor(() =>
       expect(screen.getByTestId("position")).toHaveTextContent("250")
@@ -3972,7 +3979,7 @@ describe("PlaybackProvider", () => {
     await user.click(screen.getByRole("button", { name: "Play A" }));
     const audio = FakeAudio.first;
     audio.duration = 103;
-    audio.emit("loadedmetadata");
+    await emitAudioReady(audio);
 
     await waitFor(() =>
       expect(screen.getByTestId("duration")).toHaveTextContent("103")
@@ -4108,7 +4115,7 @@ describe("PlaybackProvider", () => {
     await user.click(screen.getByRole("button", { name: "Play A" }));
     const audio = FakeAudio.first;
     audio.duration = 103;
-    audio.emit("loadedmetadata");
+    await emitAudioReady(audio);
 
     await waitFor(() =>
       expect(screen.getByTestId("duration")).toHaveTextContent("103")
@@ -4245,7 +4252,7 @@ describe("PlaybackProvider", () => {
     await user.click(screen.getByRole("button", { name: "Play Audiobook A" }));
     const audio = FakeAudio.first;
     audio.duration = 103;
-    audio.emit("loadedmetadata");
+    await emitAudioReady(audio);
 
     await waitFor(() =>
       expect(screen.getByTestId("duration")).toHaveTextContent("103")
@@ -4347,7 +4354,7 @@ describe("PlaybackProvider", () => {
     await user.click(screen.getByRole("button", { name: "Play" }));
     const audio = FakeAudio.first;
     audio.duration = 103;
-    audio.emit("loadedmetadata");
+    await emitAudioReady(audio);
 
     // Playback actually finishes at position 103 with ended=true
     audio.currentTime = 103;
@@ -4446,7 +4453,10 @@ describe("PlaybackProvider", () => {
     const audio = FakeAudio.first;
     await act(async () => {
       audio.duration = 103;
+      audio.readyState = 1;
       audio.emit("loadedmetadata");
+      audio.readyState = 4;
+      audio.emit("canplay");
     });
 
     await waitFor(() =>
