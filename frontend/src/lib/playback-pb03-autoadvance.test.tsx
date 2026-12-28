@@ -19,6 +19,7 @@ class FakeAudio {
   get currentSrc() { return this.src; }
   duration = 0;
   readyState = 1;
+  seeking = false;
   playbackRate = 1;
   defaultPlaybackRate = 1;
   paused = true;
@@ -598,5 +599,105 @@ describe("PB-03 Auto-advance retry", () => {
     expect(audio.listenerCount("canplay")).toBe(0);
     await act(async () => { audio.readyState = 4; audio.emit("canplay"); });
     expect(audio.playImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for seeked and canplay before calling play when auto-advancing from podcast to MP3 audiobook with positionSeconds > 0", async () => {
+    const podcastItem: QueueEpisode = {
+      type: "episode",
+      id: 10,
+      title: "Morning Podcast",
+      audioUrl: "/api/episodes/10/audio",
+      duration: 600,
+      publishedAt: null,
+      isListened: false,
+      downloaded: true,
+      podcastId: 5,
+      podcastTitle: "Pod",
+      playback: { episodeId: 10, positionSeconds: 590, lastUpdated: new Date().toISOString() },
+    };
+    const audiobookItem: QueueEpisode = {
+      type: "audiobook",
+      id: 2,
+      audiobookId: 2,
+      title: "Book",
+      audioUrl: "/api/audiobooks/2/tracks/20/audio",
+      duration: 3600,
+      publishedAt: null,
+      isListened: false,
+      downloaded: false,
+      trackId: 20,
+      trackNumber: 1,
+      podcastId: 0,
+      podcastTitle: "Book",
+      playback: { audiobookId: 2, trackId: 20, positionSeconds: 245, lastUpdated: new Date().toISOString() },
+    };
+
+    vi.spyOn(api.playback, "queue").mockResolvedValue({
+      queue: [podcastItem, audiobookItem],
+      activePlayback: { episodeId: 10, lastUpdated: new Date().toISOString() },
+    });
+    vi.spyOn(api.playback, "get").mockImplementation(async (target) => {
+      if ("episodeId" in target && target.episodeId === 10) {
+        return { playback: podcastItem.playback };
+      }
+      return { playback: audiobookItem.playback };
+    });
+    vi.spyOn(api.playback, "update").mockResolvedValue({
+      playback: { episodeId: 10, positionSeconds: 600, lastUpdated: new Date().toISOString() },
+      nextTarget: { type: "audiobook", audiobookId: 2, trackId: 20 },
+      nextEpisodeId: null,
+      nextTrackId: 20,
+    });
+    vi.spyOn(api.playback, "setActive").mockImplementation(async (args) => {
+      if (typeof args === "number") {
+        return { activePlayback: { episodeId: args, lastUpdated: new Date().toISOString() } };
+      }
+      return {
+        activePlayback: { audiobookId: args.audiobookId, trackId: args.trackId, positionSeconds: 245, lastUpdated: new Date().toISOString() },
+      };
+    });
+
+    render(<PlaybackProvider><Harness /></PlaybackProvider>);
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getByTestId("queue-size")).toHaveTextContent("2"));
+
+    await user.click(screen.getByText("Play Book"));
+    const audio = FakeAudio.first;
+    await act(async () => {
+      audio.duration = 600;
+      audio.readyState = 4;
+      audio.emit("loadedmetadata");
+      audio.emit("canplay");
+    });
+    await act(async () => { audio.emit("playing"); });
+    audio.playImpl.mockClear();
+
+    // Auto-advance from ended podcast into MP3 audiobook at position 245s
+    await act(async () => { audio.emit("ended"); });
+    await waitFor(() => expect(audio.src).toContain("/api/audiobooks/2/tracks/20/audio"));
+
+    // Simulate async browser seek: loadedmetadata starts seek, canplay arrives while still seeking
+    await act(async () => {
+      audio.duration = 3600;
+      audio.readyState = 1;
+      audio.seeking = true;
+      audio.emit("loadedmetadata");
+    });
+    expect(audio.currentTime).toBe(245);
+    expect(audio.playImpl).not.toHaveBeenCalled();
+
+    await act(async () => {
+      audio.readyState = 4;
+      audio.emit("canplay");
+    });
+    expect(audio.playImpl).not.toHaveBeenCalled();
+
+    // Once seek finishes, playback starts exactly once
+    await act(async () => {
+      audio.seeking = false;
+      audio.emit("seeked");
+    });
+    await waitFor(() => expect(audio.playImpl).toHaveBeenCalledTimes(1));
+    expect(audio.currentTime).toBe(245);
   });
 });
