@@ -560,6 +560,74 @@ describe("primeAudioSource", () => {
     expect(onReady).toHaveBeenCalledTimes(1);
     expectAllListenersRemoved(audio);
   });
+
+  it("does not deadlock when reusing a ready source and setAudioPosition returns false", () => {
+    const audio = new MockAudio();
+    audio.src = `${window.location.origin}${bookEpisode.audioUrl}`;
+    audio.duration = 600;
+    audio.readyState = 4;
+    audio.throwOnCurrentTimeSet = true;
+    const setPosition = vi.fn();
+    const onReady = vi.fn();
+    const onFailure = vi.fn();
+
+    primeAudioSource(
+      audio.asElement(),
+      bookEpisode,
+      "Speed 1x",
+      180,
+      setPosition,
+      vi.fn(),
+      onReady,
+      onFailure
+    );
+
+    expect(setPosition).toHaveBeenCalledWith(0);
+    expect(onReady).toHaveBeenCalledTimes(1);
+    expect(onFailure).not.toHaveBeenCalled();
+    expectAllListenersRemoved(audio);
+  });
+
+  it("retries setAudioPosition on canplay in primeAudioSource and waits for seeked", () => {
+    const audio = new MockAudio();
+    audio.throwOnCurrentTimeSet = true;
+    audio.setSeekingOnCurrentTimeSet = true;
+    const setPosition = vi.fn();
+    const onReady = vi.fn();
+    const onFailure = vi.fn();
+
+    primeAudioSource(
+      audio.asElement(),
+      bookEpisode,
+      "Speed 1x",
+      240,
+      setPosition,
+      vi.fn(),
+      onReady,
+      onFailure
+    );
+
+    audio.duration = 600;
+    audio.readyState = 1;
+    audio.emit("loadedmetadata");
+    expect(setPosition).toHaveBeenCalledWith(0);
+    expect(onReady).not.toHaveBeenCalled();
+    expect(onFailure).not.toHaveBeenCalled();
+
+    audio.throwOnCurrentTimeSet = false;
+    audio.readyState = 4;
+    audio.emit("canplay");
+    expect(audio.currentTime).toBe(240);
+    expect(setPosition).toHaveBeenLastCalledWith(240);
+    expect(audio.seeking).toBe(true);
+    expect(onReady).not.toHaveBeenCalled();
+
+    audio.seeking = false;
+    audio.emit("seeked");
+    expect(onReady).toHaveBeenCalledTimes(1);
+    expect(onFailure).not.toHaveBeenCalled();
+    expectAllListenersRemoved(audio);
+  });
 });
 
 describe("reloadAudioSourceAtPosition", () => {
@@ -758,5 +826,31 @@ describe("reloadAudioSourceAtPosition", () => {
     expect(onReadyFallback).toHaveBeenCalledTimes(1);
     expect(onFailureFallback).not.toHaveBeenCalled();
     expectAllListenersRemoved(stuckAudio);
+  });
+
+  it("fails immediately in the microtask path when readyState >= HAVE_FUTURE_DATA and setAudioPosition fails", async () => {
+    const audio = new MockAudio();
+    audio.throwOnCurrentTimeSet = true;
+    audio.loadImpl.mockImplementation(() => {
+      audio.readyState = 4;
+      audio.duration = 1200;
+    });
+    const setPosition = vi.fn();
+    const onReady = vi.fn();
+    const onFailure = vi.fn();
+
+    reloadAudioSourceAtPosition(
+      audio.asElement(),
+      150,
+      setPosition,
+      onReady,
+      onFailure
+    );
+
+    await Promise.resolve();
+    expect(setPosition).toHaveBeenCalledWith(0);
+    expect(onFailure).toHaveBeenCalledTimes(1);
+    expect(onReady).not.toHaveBeenCalled();
+    expectAllListenersRemoved(audio);
   });
 });

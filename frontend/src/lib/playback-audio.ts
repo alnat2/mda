@@ -336,7 +336,7 @@ function waitForPositionedReadiness(
   };
 
   const checkCurrentState = () => {
-    applyPosition();
+    applyPosition(audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA);
     tryFinish();
   };
 
