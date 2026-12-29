@@ -145,7 +145,7 @@ function waitForPositionedReadiness(
   } = {}
 ) {
   let settled = false;
-  let positionAttempted = false;
+  let positionApplied = false;
   let awaitingSeek = false;
   let canPlayAfterSeek = false;
   let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -220,7 +220,7 @@ function waitForPositionedReadiness(
     if (settled || !ensureValid()) {
       return;
     }
-    if (!positionAttempted || awaitingSeek || audio.seeking) {
+    if (!positionApplied || awaitingSeek || audio.seeking) {
       return;
     }
     if (
@@ -231,8 +231,8 @@ function waitForPositionedReadiness(
     }
   };
 
-  const applyPosition = () => {
-    if (settled || positionAttempted) {
+  const applyPosition = (isFinalAttempt = false) => {
+    if (settled || positionApplied) {
       return;
     }
     if (!ensureValid()) {
@@ -248,24 +248,29 @@ function waitForPositionedReadiness(
     );
     const needsSeek =
       Math.abs(audio.currentTime - target) > SEEK_EPSILON_SECONDS;
-    positionAttempted = true;
 
     if (!needsSeek) {
+      positionApplied = true;
       awaitingSeek = false;
       setPositionSeconds(target);
       return;
     }
 
-    const positionApplied = setAudioPosition(audio, target);
-    if (!positionApplied) {
+    const applied = setAudioPosition(audio, target);
+    if (!applied) {
       awaitingSeek = false;
       setPositionSeconds(0);
-      if (options.failOnSeekError) {
-        fail();
+      if (isFinalAttempt) {
+        if (options.failOnSeekError) {
+          fail();
+          return;
+        }
+        positionApplied = true;
       }
       return;
     }
 
+    positionApplied = true;
     setPositionSeconds(target);
     awaitingSeek =
       Boolean(audio.seeking) ||
@@ -279,7 +284,7 @@ function waitForPositionedReadiness(
   };
 
   function handleLoadedMetadata() {
-    applyPosition();
+    applyPosition(false);
     tryFinish();
   }
 
@@ -287,14 +292,14 @@ function waitForPositionedReadiness(
     if (settled || !ensureValid()) {
       return;
     }
-    if (!positionAttempted) {
-      applyPosition();
+    if (!positionApplied) {
+      applyPosition(true);
     }
     if (settled) {
       return;
     }
     if (awaitingSeek || audio.seeking) {
-      if (positionAttempted) {
+      if (positionApplied) {
         armFallbackTimer();
       }
       return;

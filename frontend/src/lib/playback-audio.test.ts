@@ -506,6 +506,29 @@ describe("primeAudioSource", () => {
     expect(onReadyStale).not.toHaveBeenCalled();
     expect(onFailureStale).not.toHaveBeenCalled();
     expectAllListenersRemoved(staleAudio);
+
+    // Changed src path (isValid rejects events from old src)
+    const switchedSrcAudio = new MockAudio();
+    const onReadySwitched = vi.fn();
+    const onFailureSwitched = vi.fn();
+    primeAudioSource(
+      switchedSrcAudio.asElement(),
+      bookEpisode,
+      "Speed 1x",
+      120,
+      vi.fn(),
+      vi.fn(),
+      onReadySwitched,
+      onFailureSwitched
+    );
+    switchedSrcAudio.src = `${window.location.origin}/api/episodes/999/audio`;
+    switchedSrcAudio.duration = 600;
+    switchedSrcAudio.readyState = 4;
+    switchedSrcAudio.emit("loadedmetadata");
+    switchedSrcAudio.emit("canplay");
+    expect(onReadySwitched).not.toHaveBeenCalled();
+    expect(onFailureSwitched).not.toHaveBeenCalled();
+    expectAllListenersRemoved(switchedSrcAudio);
   });
 
   it("attaches listeners before seeking when reusing an already loaded source", () => {
@@ -604,7 +627,47 @@ describe("reloadAudioSourceAtPosition", () => {
     expectAllListenersRemoved(audio);
   });
 
-  it("calls onFailure immediately and cleans up when setAudioPosition returns false", () => {
+  it("retries setAudioPosition on canplay when loadedmetadata seek fails transiently", () => {
+    const audio = new MockAudio();
+    audio.throwOnCurrentTimeSet = true;
+    audio.setSeekingOnCurrentTimeSet = true;
+    const setPosition = vi.fn();
+    const onReady = vi.fn();
+    const onFailure = vi.fn();
+
+    reloadAudioSourceAtPosition(
+      audio.asElement(),
+      200,
+      setPosition,
+      onReady,
+      onFailure
+    );
+
+    audio.duration = 600;
+    audio.readyState = 1;
+    audio.emit("loadedmetadata");
+    expect(setPosition).toHaveBeenCalledWith(0);
+    expect(onFailure).not.toHaveBeenCalled();
+    expect(onReady).not.toHaveBeenCalled();
+
+    // Seek succeeds on canplay -> waits for seeked, then calls onReady
+    audio.throwOnCurrentTimeSet = false;
+    audio.readyState = 4;
+    audio.emit("canplay");
+    expect(audio.currentTime).toBe(200);
+    expect(setPosition).toHaveBeenLastCalledWith(200);
+    expect(audio.seeking).toBe(true);
+    expect(onFailure).not.toHaveBeenCalled();
+    expect(onReady).not.toHaveBeenCalled();
+
+    audio.seeking = false;
+    audio.emit("seeked");
+    expect(onReady).toHaveBeenCalledTimes(1);
+    expect(onFailure).not.toHaveBeenCalled();
+    expectAllListenersRemoved(audio);
+  });
+
+  it("calls onFailure and cleans up when setAudioPosition fails on both loadedmetadata and canplay", () => {
     const audio = new MockAudio();
     audio.throwOnCurrentTimeSet = true;
     const setPosition = vi.fn();
@@ -622,10 +685,78 @@ describe("reloadAudioSourceAtPosition", () => {
     audio.duration = 600;
     audio.readyState = 1;
     audio.emit("loadedmetadata");
-
     expect(setPosition).toHaveBeenCalledWith(0);
+    expect(onFailure).not.toHaveBeenCalled();
+
+    audio.readyState = 4;
+    audio.emit("canplay");
     expect(onFailure).toHaveBeenCalledTimes(1);
     expect(onReady).not.toHaveBeenCalled();
     expectAllListenersRemoved(audio);
+  });
+
+  it("cleans up all 4 listeners and fallback timer on error, cancel, and 12s fallback", () => {
+    vi.useFakeTimers();
+
+    // error path
+    const errAudio = new MockAudio();
+    const onReadyErr = vi.fn();
+    const onFailureErr = vi.fn();
+    reloadAudioSourceAtPosition(
+      errAudio.asElement(),
+      120,
+      vi.fn(),
+      onReadyErr,
+      onFailureErr
+    );
+    errAudio.emit("error");
+    expect(onFailureErr).toHaveBeenCalledTimes(1);
+    expect(onReadyErr).not.toHaveBeenCalled();
+    expectAllListenersRemoved(errAudio);
+
+    // cancel path
+    const cancelAudio = new MockAudio();
+    cancelAudio.setSeekingOnCurrentTimeSet = true;
+    const onReadyCancel = vi.fn();
+    const cancel = reloadAudioSourceAtPosition(
+      cancelAudio.asElement(),
+      120,
+      vi.fn(),
+      onReadyCancel,
+      vi.fn()
+    );
+    cancelAudio.duration = 600;
+    cancelAudio.readyState = 4;
+    cancelAudio.emit("loadedmetadata");
+    cancel();
+    expectAllListenersRemoved(cancelAudio);
+    vi.advanceTimersByTime(15_000);
+    cancelAudio.emit("seeked");
+    expect(onReadyCancel).not.toHaveBeenCalled();
+
+    // 12s fallback path
+    const stuckAudio = new MockAudio();
+    stuckAudio.setSeekingOnCurrentTimeSet = true;
+    const onReadyFallback = vi.fn();
+    const onFailureFallback = vi.fn();
+    reloadAudioSourceAtPosition(
+      stuckAudio.asElement(),
+      120,
+      vi.fn(),
+      onReadyFallback,
+      onFailureFallback
+    );
+    stuckAudio.duration = 600;
+    stuckAudio.readyState = 4;
+    stuckAudio.emit("loadedmetadata");
+    expect(onReadyFallback).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(11_999);
+    expect(onReadyFallback).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+    expect(onReadyFallback).toHaveBeenCalledTimes(1);
+    expect(onFailureFallback).not.toHaveBeenCalled();
+    expectAllListenersRemoved(stuckAudio);
   });
 });
