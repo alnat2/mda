@@ -1,11 +1,9 @@
 import { useRef, useState } from "react";
 
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { IconSvgElement } from "@hugeicons/react";
 import {
   NoteIcon,
   PauseIcon,
-  PlayIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 
@@ -64,51 +62,6 @@ type PlayerProps = {
   onNotes?: () => void;
   onSpeedChange?: (speed: PlaybackSpeedLabel) => void;
 };
-
-function TransportButton({
-  label,
-  icon,
-  onClick,
-  primary,
-  className,
-  iconClassName,
-}: {
-  label: string;
-  icon: IconSvgElement;
-  onClick?: () => void;
-  primary?: boolean;
-  className?: string;
-  iconClassName?: string;
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          aria-label={label}
-          className={cn(
-            "inline-flex shrink-0 items-center justify-center rounded-full text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-            primary
-              ? "size-14 bg-primary text-primary-foreground shadow-md md:size-12"
-              : "size-11 hover:bg-muted md:size-8",
-            className
-          )}
-          type="button"
-          onClick={(event) => {
-            onClick?.();
-            event.currentTarget?.blur();
-          }}
-        >
-          <HugeiconsIcon
-            icon={icon}
-            className={cn(primary ? "size-8" : "size-11 md:size-8", iconClassName)}
-            aria-hidden="true"
-          />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
-  );
-}
 
 function compactSpeedLabel(speedLabel: PlaybackSpeedLabel) {
   return speedLabel.replace(/^Speed\s/, "").replace(/x$/, "");
@@ -186,7 +139,7 @@ function LabeledSeekControl({
                 mirrored && "-scale-x-100"
               )}
             />
-            <span className="text-xs leading-4 font-semibold">{caption}</span>
+            <span className="font-[family-name:var(--font-caption)] text-xs leading-4 font-semibold">{caption}</span>
           </span>
         </button>
       </TooltipTrigger>
@@ -370,21 +323,43 @@ export function Player({
                       className="h-5 w-[25px]"
                       assetClassName="inset-[-3.75%_-3%]"
                     />
-                    <span className="text-xs leading-4 font-semibold">
+                    <span className="font-[family-name:var(--font-caption)] text-xs leading-4 font-semibold">
                       {compactSpeedLabel(activeSpeedLabel)}
                     </span>
                   </span>
                 </button>
               }
             />
-            <TransportButton
-              label={playing ? "Pause" : "Play"}
-              icon={playing ? PauseIcon : PlayIcon}
-              className="shadow-[0_4px_6px_rgba(0,0,0,0.2),0_2px_4px_rgba(0,0,0,0.15)] dark:shadow-[0_4px_6px_rgba(0,0,0,0.35),0_2px_4px_rgba(0,0,0,0.25)]"
-              iconClassName="size-9 md:size-8"
-              onClick={onPlay}
-              primary
-            />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon"
+                  aria-label={playing ? "Pause" : "Play"}
+                  className="size-14 rounded-full p-0 shadow-[0_4px_6px_rgba(0,0,0,0.2),0_2px_4px_rgba(0,0,0,0.15)] dark:shadow-[0_4px_6px_rgba(0,0,0,0.35),0_2px_4px_rgba(0,0,0,0.25)]"
+                  onClick={(event) => {
+                    onPlay?.();
+                    event.currentTarget?.blur();
+                  }}
+                >
+                  {playing ? (
+                    <HugeiconsIcon
+                      icon={PauseIcon}
+                      className="size-[22px]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <PlayerAssetIcon
+                      src={playerPlayIcon}
+                      name="play"
+                      className="h-[22px] w-[21px]"
+                      assetClassName="inset-0"
+                    />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{playing ? "Pause" : "Play"}</TooltipContent>
+            </Tooltip>
             <LabeledSeekControl
               label="Go back 15 seconds"
               caption="-15"

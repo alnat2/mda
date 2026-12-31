@@ -41,7 +41,7 @@ function MiniPlayerSeekButton({
   );
 
   const captionNode = (
-    <span className="text-xs leading-4 font-semibold whitespace-nowrap">
+    <span className="font-[family-name:var(--font-caption)] text-xs leading-4 font-semibold whitespace-nowrap">
       {caption}
     </span>
   );

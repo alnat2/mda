@@ -389,7 +389,7 @@ describe("EpisodeRow", () => {
     expect(desktopDragHandle).toHaveClass("size-6");
   });
 
-  it("renders 44px action buttons on mobile layout and 36px on desktop layout", () => {
+  it("renders 44px action buttons on mobile layout, 36px default on desktop, and 44px lg on desktop", () => {
     const { rerender } = render(
       <TooltipProvider>
         <EpisodeRow
@@ -412,6 +412,32 @@ describe("EpisodeRow", () => {
     );
 
     const playBtnDesktop = screen.getByRole("button", { name: "Play" });
-    expect(playBtnDesktop).toHaveClass("size-9", "[&_svg]:size-5");
+    expect(playBtnDesktop).toHaveClass("size-9", "[&_svg]:size-6");
+
+    rerender(
+      <TooltipProvider>
+        <EpisodeRow
+          actionSize="lg"
+          layout="desktop"
+          title="Action Button Test"
+        />
+      </TooltipProvider>
+    );
+
+    const playBtnDesktopLg = screen.getByRole("button", { name: "Play" });
+    expect(playBtnDesktopLg).toHaveClass("size-11", "[&_svg]:size-6");
+  });
+
+  it("left-aligns title on desktop when using layout=auto", () => {
+    render(
+      <TooltipProvider>
+        <EpisodeRow
+          layout="auto"
+          title="Auto Layout Title"
+        />
+      </TooltipProvider>
+    );
+
+    expect(screen.getByText("Auto Layout Title")).toHaveClass("md:self-start");
   });
 });

@@ -35,6 +35,7 @@ type EpisodeRowAction = {
 };
 
 type EpisodeRowProps = {
+  actionSize?: "default" | "lg";
   className?: string;
   compactMobile?: boolean;
   current?: boolean;
@@ -72,11 +73,14 @@ type EpisodeRowProps = {
 
 function EpisodeIconButton({
   action,
+  actionSize = "default",
   mobile,
 }: {
   action: EpisodeRowAction;
+  actionSize?: "default" | "lg";
   mobile?: boolean;
 }) {
+  const isLarge = mobile || actionSize === "lg";
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -84,9 +88,9 @@ function EpisodeIconButton({
           aria-label={action.label}
           className={cn(
             "border-0 border-transparent bg-background text-primary shadow-xs hover:bg-background/80 hover:text-primary dark:border-transparent dark:bg-background",
-            mobile
+            isLarge
               ? "size-11 rounded-[10px] [&_svg]:size-6"
-              : "size-9 rounded-[10px] [&_svg]:size-5"
+              : "size-9 rounded-[10px] [&_svg]:size-6"
           )}
           disabled={action.disabled}
           variant="ghost"
@@ -97,7 +101,7 @@ function EpisodeIconButton({
         >
           <HugeiconsIcon
             icon={action.icon}
-            className={cn(mobile ? "size-6" : "size-5", action.iconClassName)}
+            className={cn("size-6", action.iconClassName)}
             aria-hidden="true"
           />
         </Button>
@@ -108,6 +112,7 @@ function EpisodeIconButton({
 }
 
 export const EpisodeRow = memo(function EpisodeRow({
+  actionSize = "default",
   className,
   compactMobile = false,
   current,
@@ -173,7 +178,7 @@ export const EpisodeRow = memo(function EpisodeRow({
   const resolvedSubtitle = showPodcastTitle ? (subtitle ?? podcastTitle) : undefined;
   const mobileInfoLabel = currentStatusLabel ?? resolvedSubtitle;
   const desktopActions = children ?? resolvedActions.map((action) => (
-    <EpisodeIconButton action={action} key={action.label} />
+    <EpisodeIconButton action={action} actionSize={actionSize} key={action.label} />
   ));
 
   return (
@@ -264,7 +269,7 @@ export const EpisodeRow = memo(function EpisodeRow({
                 )
               : isDesktop
                 ? "truncate"
-                : "col-span-2 line-clamp-2 self-center md:line-clamp-1"
+                : "col-span-2 line-clamp-2 self-center md:line-clamp-1 md:self-start"
           )}
         >
           {title}
@@ -282,7 +287,7 @@ export const EpisodeRow = memo(function EpisodeRow({
               </p>
             ) : null}
             {durationLabel || dateLabel ? (
-              <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+              <div className="flex min-w-0 items-center justify-between gap-2 whitespace-nowrap">
                 {durationLabel ? <span>{durationLabel}</span> : null}
                 {dateLabel ? <span>{dateLabel}</span> : null}
               </div>

@@ -62,13 +62,13 @@ describe("screen-utils", () => {
 
   it("formats playback progress duration", () => {
     // Unplayed track
-    expect(formatPlaybackProgressDuration(0, 54 * 60)).toBe("54:00");
-    expect(formatPlaybackProgressDuration(undefined, 84 * 60)).toBe("1:24:00");
+    expect(formatPlaybackProgressDuration(0, 54 * 60)).toBe("00:54");
+    expect(formatPlaybackProgressDuration(undefined, 84 * 60)).toBe("01:24");
     expect(formatPlaybackProgressDuration(0, 0)).toBe("");
     expect(formatPlaybackProgressDuration(undefined, undefined)).toBe("");
     // Partially played track
-    expect(formatPlaybackProgressDuration(72 * 60, 84 * 60)).toBe("1:12:00 / 1:24:00");
-    expect(formatPlaybackProgressDuration(15 * 60, 54 * 60)).toBe("15:00 / 54:00");
+    expect(formatPlaybackProgressDuration(72 * 60, 84 * 60)).toBe("01:12 / 01:24");
+    expect(formatPlaybackProgressDuration(15 * 60, 54 * 60)).toBe("00:15 / 00:54");
   });
 
   it("formats durations for minutes and hours", () => {
@@ -108,8 +108,8 @@ describe("screen-utils", () => {
     expect(formatEpisodeDuration(0)).toBe("");
     expect(formatEpisodeDuration(-10)).toBe("");
     expect(formatEpisodeDuration(Number.NaN)).toBe("");
-    expect(formatEpisodeDuration(54 * 60)).toBe("54:00");
-    expect(formatEpisodeDuration(3600 + 25 * 60 + 39)).toBe("1:25:39");
+    expect(formatEpisodeDuration(54 * 60)).toBe("00:54");
+    expect(formatEpisodeDuration(3600 + 25 * 60 + 39)).toBe("01:25");
   });
 
   it("formats remaining time without ever showing negative values", () => {

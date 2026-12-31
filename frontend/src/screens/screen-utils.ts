@@ -72,7 +72,7 @@ export function formatEpisodeDuration(seconds: number | null | undefined): strin
   if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) {
     return "";
   }
-  return formatClock(seconds);
+  return formatDurationHHMM(seconds);
 }
 
 export function formatRemainingTime(
@@ -94,9 +94,9 @@ export function formatPlaybackProgressDuration(
   if (!totalSeconds || totalSeconds <= 0) {
     return "";
   }
-  const total = formatClock(totalSeconds);
+  const total = formatDurationHHMM(totalSeconds);
   if (positionSeconds && positionSeconds > 0) {
-    return `${formatClock(positionSeconds)} / ${total}`;
+    return `${formatDurationHHMM(positionSeconds)} / ${total}`;
   }
   return total;
 }

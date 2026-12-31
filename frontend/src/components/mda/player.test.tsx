@@ -52,6 +52,12 @@ describe("Player", () => {
     );
     expect(mobile.getByText("-15")).toBeInTheDocument();
     expect(mobile.getByText("+30")).toBeInTheDocument();
+    const mobilePlayButton = mobile.getByRole("button", { name: "Play" });
+    expect(mobilePlayButton).toHaveClass("size-14");
+    expect(mobilePlayButton.querySelector('[data-player-icon="play"]')).toHaveClass(
+      "h-[22px]",
+      "w-[21px]"
+    );
     expect(onBack).toHaveBeenCalledOnce();
     expect(onForward).toHaveBeenCalledOnce();
     expect(onNotes).toHaveBeenCalledOnce();

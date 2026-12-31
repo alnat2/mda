@@ -383,7 +383,7 @@ export function SettingsScreen({ onSessionChange }: SettingsScreenProps) {
           <PullToRefresh enabled={isMobile} onRefresh={refreshSettings}>
           <div className="mda-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-4 pb-20 md:py-6">
             <div className="flex w-full flex-col gap-4">
-              <div className="grid gap-4 min-[1360px]:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 min-[1360px]:grid-cols-3">
                 <SettingsCard
                   className="min-[1360px]:order-1"
                   title="Feed daily refresh"

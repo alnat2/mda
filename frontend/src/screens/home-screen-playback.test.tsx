@@ -652,12 +652,16 @@ describe("HomeScreen Playback Integration", () => {
       const forwardButton = within(desktopControls).getByRole("button", { name: "Go forward 30 seconds" });
       fireEvent.click(forwardButton);
 
-      expect(await screen.findByText("00:30")).toBeInTheDocument();
+      expect(
+        await screen.findByRole("button", { name: "Go to time (current: 00:30)" })
+      ).toBeInTheDocument();
       expect(audio.currentTime).toBe(30);
 
       // Seek forward again to 60s
       fireEvent.click(forwardButton);
-      expect(await screen.findByText("01:00")).toBeInTheDocument();
+      expect(
+        await screen.findByRole("button", { name: "Go to time (current: 01:00)" })
+      ).toBeInTheDocument();
       expect(audio.currentTime).toBe(60);
 
       // Now resume with empty server playback record

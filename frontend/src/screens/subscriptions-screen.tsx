@@ -190,7 +190,7 @@ export function SubscriptionsScreen() {
           icon: (
             <HugeiconsIcon
               icon={refreshingAll ? Loading02Icon : RefreshDotIcon}
-              className={cn("size-6", refreshingAll && "animate-spin")}
+              className={cn(isMobile ? "size-6" : "size-4", refreshingAll && "animate-spin")}
               data-icon="inline-start"
             />
           ),
@@ -203,7 +203,7 @@ export function SubscriptionsScreen() {
           icon: (
             <HugeiconsIcon
               icon={showAll ? ViewOffIcon : ViewIcon}
-              className="size-6"
+              className={isMobile ? "size-6" : "size-4"}
               data-icon="inline-start"
             />
           ),

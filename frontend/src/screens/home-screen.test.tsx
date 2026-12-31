@@ -389,7 +389,7 @@ describe("HomeScreen", () => {
     const row = await screen.findByTestId("episode-row-Oathbringer");
     expect(row).toHaveAttribute("data-current", "yes");
     expect(row).toHaveAttribute("data-subtitle", "Chapter 3 / 12");
-    expect(row).toHaveAttribute("data-duration", "1:00:00");
+    expect(row).toHaveAttribute("data-duration", "01:00");
   });
 
   it("uses totalTrackCount for chapter denominator when only partial chapters are in playlist", async () => {
@@ -424,7 +424,7 @@ describe("HomeScreen", () => {
       "data-subtitle",
       "Chapter 26 / 26"
     );
-    expect(row).toHaveAttribute("data-duration", "30:00");
+    expect(row).toHaveAttribute("data-duration", "00:30");
   });
 
   it("shows played / total duration for partially played playlist items", async () => {
@@ -453,7 +453,7 @@ describe("HomeScreen", () => {
     const row = await screen.findByTestId("episode-row-Partially Played Episode");
     expect(row).toHaveAttribute("data-current", "yes");
     expect(row).toHaveAttribute("data-subtitle", "Tech Podcast");
-    expect(row).toHaveAttribute("data-duration", "1:12:00 / 1:24:00");
+    expect(row).toHaveAttribute("data-duration", "01:12 / 01:24");
   });
 
   it("gives the playlist body a real scroll viewport", () => {
@@ -478,7 +478,7 @@ describe("HomeScreen", () => {
 
     const row = await screen.findByTestId("episode-row-First queued episode");
     expect(row).toHaveAttribute("data-subtitle", "Queue Podcast");
-    expect(row).toHaveAttribute("data-duration", "30:00");
+    expect(row).toHaveAttribute("data-duration", "00:30");
   });
 
   it("formats queue summary duration using standard formatClock (hh:mm:ss)", async () => {

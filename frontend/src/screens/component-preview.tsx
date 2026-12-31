@@ -323,22 +323,29 @@ export function ComponentPreview() {
           activeNavItem="Podcasts"
           pageTitle="Podcasts"
           pageSubtitle={`${previewSubscriptionPodcasts.length} subscriptions · 2 unlistened`}
-          pageActions={[
-            {
-              icon: <HugeiconsIcon icon={Refresh01Icon} className="size-4" />,
-              label: "Refresh all",
-              onClick: () => undefined,
-              variant: "default",
-            },
-            {
-              icon: <HugeiconsIcon icon={ViewIcon} className="size-4" />,
-              label: "Show all",
-              onClick: () => undefined,
-              variant: "secondary",
-            },
-          ]}
+          pageActions={[]}
+          pageHeaderVisible={false}
         >
           <div className="flex h-full min-h-0 w-full max-w-full min-w-0 flex-col overflow-hidden bg-background md:rounded-md md:border md:border-border md:bg-card md:px-10 md:py-5 md:pb-8">
+            <SubscriptionsPageHeader
+              isMobile={false}
+              title="Podcasts"
+              subtitle={`${previewSubscriptionPodcasts.length} subscriptions · 2 unlistened`}
+              actions={[
+                {
+                  icon: <HugeiconsIcon icon={Refresh01Icon} className="size-4" />,
+                  label: "Refresh all",
+                  onClick: () => undefined,
+                  variant: "secondary",
+                },
+                {
+                  icon: <HugeiconsIcon icon={ViewIcon} className="size-4" />,
+                  label: "Show all",
+                  onClick: () => undefined,
+                  variant: "default",
+                },
+              ]}
+            />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-4 md:py-6">
               <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-6">
                 <SubscriptionsPodcastCarousel
@@ -455,12 +462,13 @@ export function ComponentPreview() {
                 bodyClassName="mda-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
               >
                 <EpisodeRow
+                  actionSize="lg"
                   showDragHandle
                   current
                   downloaded
                   title="Why store loyalty cards became a UX minefield"
                   podcastTitle="Decoder Ring"
-                  durationLabel="54:00"
+                  durationLabel="00:54"
                   thumbnailUrl={episodeArtwork}
                   actions={[
                     { label: "Pause", icon: PauseIcon },
@@ -468,10 +476,11 @@ export function ComponentPreview() {
                   ]}
                 />
                 <EpisodeRow
+                  actionSize="lg"
                   showDragHandle
                   title="How public transit maps teach invisible habits"
                   podcastTitle="Decoder Ring"
-                  durationLabel="36:00"
+                  durationLabel="00:36"
                   thumbnailUrl={episodeArtwork}
                   actions={[
                     { label: "Play", icon: PlayIcon },
@@ -479,10 +488,11 @@ export function ComponentPreview() {
                   ]}
                 />
                 <EpisodeRow
+                  actionSize="lg"
                   showDragHandle
                   title="The app menu nobody understands but everyone uses"
                   podcastTitle="Decoder Ring"
-                  durationLabel="43:00"
+                  durationLabel="00:43"
                   thumbnailUrl={episodeArtwork}
                   actions={[
                     { label: "Play", icon: PlayIcon },
@@ -581,6 +591,7 @@ export function ComponentPreview() {
               onForward={() => undefined}
               onPlay={() => undefined}
               onProgressSeek={() => undefined}
+              notesDisabled={false}
               onNotes={() => undefined}
             />
             <PlaylistQueue
@@ -589,12 +600,13 @@ export function ComponentPreview() {
               bodyClassName="mda-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
             >
               <EpisodeRow
+                actionSize="lg"
                 layout="mobile"
                 showDragHandle
                 current
                 title="Why store loyalty cards became a UX minefield"
                 showPodcastTitle={false}
-                durationLabel="54:00"
+                durationLabel="00:54"
                 actions={[
                   {
                     label: "Remove from playlist",
@@ -609,11 +621,12 @@ export function ComponentPreview() {
                 ]}
               />
               <EpisodeRow
+                actionSize="lg"
                 layout="mobile"
                 showDragHandle
                 title="Why store loyalty cards became a UX minefield"
                 showPodcastTitle={false}
-                durationLabel="54:00"
+                durationLabel="00:54"
                 actions={[
                   {
                     label: "Remove from playlist",

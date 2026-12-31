@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.8",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/nunito": "^6.0.2",
     "@hugeicons/core-free-icons": "^4.1.4",
     "@hugeicons/react": "^1.1.6",
     "class-variance-authority": "^0.7.1",

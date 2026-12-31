@@ -370,6 +370,7 @@ const HomeScreenQueueItem = memo(function HomeScreenQueueItem({
 
   return (
     <EpisodeRow
+      actionSize="lg"
       layout={isMobile ? "mobile" : "desktop"}
       compactMobile={isMobile && isAudiobook}
       showDragHandle
