@@ -2,14 +2,15 @@ import { useRef, useState } from "react";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  Backward02Icon,
+  DashboardSpeed02Icon,
+  Forward02Icon,
   NoteIcon,
   PauseIcon,
+  PlayIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 
-import playerBackwardIcon from "@/assets/player-backward.svg";
-import playerPlayIcon from "@/assets/player-play.svg";
-import playerSpeedIcon from "@/assets/player-speed.svg";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,7 +32,6 @@ import { formatClock } from "@/screens/screen-utils";
 import { Artwork } from "./artwork";
 import { BottomSheet } from "./bottom-sheet";
 import { GoToTimeModal } from "./go-to-time-modal";
-import { PlayerAssetIcon } from "./player-asset-icon";
 import {
   defaultPodcastPlaybackSpeed,
   defaultAudiobookPlaybackSpeed,
@@ -130,14 +130,11 @@ function LabeledSeekControl({
           }}
         >
           <span className="flex flex-col items-center justify-end gap-0.5">
-            <PlayerAssetIcon
-              src={playerBackwardIcon}
-              name={mirrored ? "forward" : "backward"}
-              className="h-5 w-[33px]"
-              assetClassName={cn(
-                "inset-[-3.75%_-2.27%]",
-                mirrored && "-scale-x-100"
-              )}
+            <HugeiconsIcon
+              icon={mirrored ? Forward02Icon : Backward02Icon}
+              className="size-8"
+              strokeWidth={1.5}
+              aria-hidden="true"
             />
             <span className="font-[family-name:var(--font-caption)] text-xs leading-4 font-semibold">{caption}</span>
           </span>
@@ -317,11 +314,11 @@ export function Player({
                   className="inline-flex size-14 shrink-0 flex-col items-start justify-end rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="flex flex-col items-center justify-end gap-0.5">
-                    <PlayerAssetIcon
-                      src={playerSpeedIcon}
-                      name="speed"
-                      className="h-5 w-[25px]"
-                      assetClassName="inset-[-3.75%_-3%]"
+                    <HugeiconsIcon
+                      icon={DashboardSpeed02Icon}
+                      className="size-6"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
                     />
                     <span className="font-[family-name:var(--font-caption)] text-xs leading-4 font-semibold">
                       {compactSpeedLabel(activeSpeedLabel)}
@@ -342,20 +339,12 @@ export function Player({
                     event.currentTarget?.blur();
                   }}
                 >
-                  {playing ? (
-                    <HugeiconsIcon
-                      icon={PauseIcon}
-                      className="size-[22px]"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <PlayerAssetIcon
-                      src={playerPlayIcon}
-                      name="play"
-                      className="h-[22px] w-[21px]"
-                      assetClassName="inset-0"
-                    />
-                  )}
+                  <HugeiconsIcon
+                    icon={playing ? PauseIcon : PlayIcon}
+                    strokeWidth={1.6}
+                    className="size-[30px]"
+                    aria-hidden="true"
+                  />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>{playing ? "Pause" : "Play"}</TooltipContent>
@@ -398,20 +387,12 @@ export function Player({
                     event.currentTarget?.blur();
                   }}
                 >
-                  {playing ? (
-                    <HugeiconsIcon
-                      icon={PauseIcon}
-                      className="size-[22px]"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <PlayerAssetIcon
-                      src={playerPlayIcon}
-                      name="play"
-                      className="h-[22px] w-[21px]"
-                      assetClassName="inset-0"
-                    />
-                  )}
+                  <HugeiconsIcon
+                    icon={playing ? PauseIcon : PlayIcon}
+                    strokeWidth={1.6}
+                    className="size-[30px]"
+                    aria-hidden="true"
+                  />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>{playing ? "Pause" : "Play"}</TooltipContent>

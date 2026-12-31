@@ -251,6 +251,8 @@ Decision:
 
 Rules:
 - do not introduce additional icon libraries
+- whenever an icon exists in Hugeicons, use the Hugeicons icon instead of exporting or maintaining a standalone SVG file
+- if a required icon cannot be found in Hugeicons, do not invent a substitute or silently drop in a custom SVG — stop and report the missing icon to the user
 - when a Hugeicons icon is used in code, prefer the Hugeicons export name directly instead of local alias renaming
 - shared frontend icon choices should stay aligned with the Hugeicons names used by the matching Figma components
 

@@ -1,16 +1,17 @@
-import { PauseIcon } from "@hugeicons/core-free-icons";
+import {
+  Backward02Icon,
+  Forward02Icon,
+  PauseIcon,
+  PlayIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import playerBackwardIcon from "@/assets/player-backward.svg";
-import playerPlayIcon from "@/assets/player-play.svg";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-
-import { PlayerAssetIcon } from "./player-asset-icon";
 
 type MiniPlayerProps = {
   className?: string;
@@ -32,11 +33,11 @@ function MiniPlayerSeekButton({
   onClick?: () => void;
 }) {
   const icon = (
-    <PlayerAssetIcon
-      src={playerBackwardIcon}
-      name={mirrored ? "forward" : "backward"}
-      className="h-4 w-[26.4px]"
-      assetClassName={cn("inset-[-4.69%_-2.84%]", mirrored && "-scale-x-100")}
+    <HugeiconsIcon
+      icon={mirrored ? Forward02Icon : Backward02Icon}
+      className="size-[26px] shrink-0"
+      strokeWidth={1.5}
+      aria-hidden="true"
     />
   );
 
@@ -125,20 +126,12 @@ export function MiniPlayer({
                 }
               }}
             >
-              {playing ? (
-                <HugeiconsIcon
-                  icon={PauseIcon}
-                  className="size-4"
-                  aria-hidden="true"
-                />
-              ) : (
-                <PlayerAssetIcon
-                  src={playerPlayIcon}
-                  name="play"
-                  className="size-4"
-                  assetClassName="inset-[4.55%_7.58%_4.55%_6.06%]"
-                />
-              )}
+              <HugeiconsIcon
+                icon={playing ? PauseIcon : PlayIcon}
+                strokeWidth={1.6}
+                className="size-[22px]"
+                aria-hidden="true"
+              />
             </button>
           </TooltipTrigger>
           <TooltipContent>{playPauseLabel}</TooltipContent>

@@ -54,10 +54,10 @@ describe("Player", () => {
     expect(mobile.getByText("+30")).toBeInTheDocument();
     const mobilePlayButton = mobile.getByRole("button", { name: "Play" });
     expect(mobilePlayButton).toHaveClass("size-14");
-    expect(mobilePlayButton.querySelector('[data-player-icon="play"]')).toHaveClass(
-      "h-[22px]",
-      "w-[21px]"
-    );
+    expect(mobilePlayButton.querySelector("svg")).toHaveClass("size-[30px]");
+    expect(
+      mobilePlayButton.querySelector("svg path")?.getAttribute("stroke-width")
+    ).toBe("1.6");
     expect(onBack).toHaveBeenCalledOnce();
     expect(onForward).toHaveBeenCalledOnce();
     expect(onNotes).toHaveBeenCalledOnce();
@@ -145,10 +145,8 @@ describe("Player", () => {
     expect(desktop.getByText("-15")).toBeInTheDocument();
     expect(desktop.getByText("+30")).toBeInTheDocument();
     expect(
-      desktop.getByRole("button", { name: "Play" }).querySelector(
-        '[data-player-icon="play"]'
-      )
-    ).not.toBeNull();
+      desktop.getByRole("button", { name: "Play" }).querySelector("svg")
+    ).toHaveClass("size-[30px]");
 
     const desktopSecondary = container.querySelector(
       '[data-player-secondary="desktop"]'
@@ -296,5 +294,35 @@ describe("Player", () => {
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(onSeekSeconds).toHaveBeenCalledWith(25 * 60);
     expect(screen.queryByTestId("go-to-time-display")).not.toBeInTheDocument();
+  });
+
+  it("scales PauseIcon to optically match the Play glyph on both mobile and desktop", () => {
+    const { container } = render(
+      <TooltipProvider>
+        <Player
+          title="Episode title"
+          podcastTitle="Podcast title"
+          elapsedLabel="12:34"
+          durationLabel="56:07"
+          playing
+        />
+      </TooltipProvider>
+    );
+
+    const mobilePause = within(
+      container.querySelector('[data-player-controls="mobile"]') as HTMLElement
+    ).getByRole("button", { name: "Pause" });
+    const desktopPause = within(
+      container.querySelector('[data-player-controls="desktop"]') as HTMLElement
+    ).getByRole("button", { name: "Pause" });
+
+    expect(mobilePause.querySelector("svg")).toHaveClass("size-[30px]");
+    expect(desktopPause.querySelector("svg")).toHaveClass("size-[30px]");
+    expect(
+      mobilePause.querySelector("svg path")?.getAttribute("stroke-width")
+    ).toBe("1.6");
+    expect(
+      desktopPause.querySelector("svg path")?.getAttribute("stroke-width")
+    ).toBe("1.6");
   });
 });

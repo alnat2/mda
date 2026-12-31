@@ -21,6 +21,9 @@ describe("MiniPlayer", () => {
     ).toHaveTextContent("-15");
     expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
     expect(
+      screen.getByRole("button", { name: "Play" }).querySelector("svg")
+    ).toHaveClass("size-[22px]");
+    expect(
       screen.getByRole("button", { name: "Go forward 30 seconds" })
     ).toHaveTextContent("+30");
 
@@ -51,7 +54,12 @@ describe("MiniPlayer", () => {
     expect(onForward).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Go back 15 seconds" }));
-    await user.click(screen.getByRole("button", { name: "Pause" }));
+    const pauseButton = screen.getByRole("button", { name: "Pause" });
+    expect(pauseButton.querySelector("svg")).toHaveClass("size-[22px]");
+    expect(
+      pauseButton.querySelector("svg path")?.getAttribute("stroke-width")
+    ).toBe("1.6");
+    await user.click(pauseButton);
     await user.click(screen.getByRole("button", { name: "Go forward 30 seconds" }));
 
     expect(onBack).toHaveBeenCalledTimes(1);
